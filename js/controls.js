@@ -1,6 +1,9 @@
 export class Controls {
   constructor(canvas, onPointerLockChange, bindings = null) {
     this.keys = new Set();
+    this.touchKeys = new Set();
+    this.touchMove = { x: 0, z: 0 };
+    this.sprintHeld = false;
     this.lookX = 0;
     this.lookY = 0;
     this.jumpRequested = false;
@@ -97,7 +100,97 @@ export class Controls {
       Number(this.keys.has("a") || this.keys.has("arrowleft"));
     const z = Number(this.keys.has("w") || this.keys.has("arrowup")) -
       Number(this.keys.has("s") || this.keys.has("arrowdown"));
-    return { x, z };
+    return { x: Math.max(-1, Math.min(1, x + this.touchMove.x)), z: Math.max(-1, Math.min(1, z + this.touchMove.z)) };
+  }
+
+  setTouchKey(key, active) {
+    if (active) this.touchKeys.add(key);
+    else this.touchKeys.delete(key);
+  }
+
+  setTouchMovement(x, z) { this.touchMove.x = x; this.touchMove.z = z; }
+
+  attachTouchControls(root, camera, abilities, timeline, openMap, togglePause) {
+    const stick = root.querySelector("#touch-stick");
+    const knob = root.querySelector("#touch-stick-knob");
+    const lookArea = root.querySelector("#touch-look-area");
+    const maxRadius = 43;
+    let stickId = null;
+    let lookId = null;
+    let lastX = 0;
+    let lastY = 0;
+    const stickUpdate = (event) => {
+      const rect = stick.getBoundingClientRect();
+      const dx = event.clientX - (rect.left + rect.width / 2);
+      const dy = event.clientY - (rect.top + rect.height / 2);
+      const length = Math.hypot(dx, dy);
+      const scale = length > maxRadius ? maxRadius / length : 1;
+      const nx = dx * scale;
+      const ny = dy * scale;
+      knob.style.transform = `translate(${nx}px, ${ny}px)`;
+      const magnitude = Math.min(1, length / maxRadius);
+      this.setTouchMovement((nx / maxRadius) * magnitude, (-ny / maxRadius) * magnitude);
+    };
+    stick.addEventListener("pointerdown", (event) => {
+      event.preventDefault(); event.stopPropagation();
+      if (stickId !== null) return;
+      stickId = event.pointerId; stick.setPointerCapture(stickId); stickUpdate(event);
+    });
+    stick.addEventListener("pointermove", (event) => { if (event.pointerId === stickId) stickUpdate(event); });
+    const releaseStick = (event) => {
+      if (event.pointerId !== stickId) return;
+      stickId = null; this.setTouchMovement(0, 0); knob.style.transform = "translate(0, 0)";
+    };
+    stick.addEventListener("pointerup", releaseStick);
+    stick.addEventListener("pointercancel", releaseStick);
+    lookArea.addEventListener("pointerdown", (event) => {
+      if (event.target.closest("button") || lookId !== null) return;
+      lookId = event.pointerId; lastX = event.clientX; lastY = event.clientY;
+      lookArea.setPointerCapture(lookId);
+    });
+    lookArea.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== lookId) return;
+      this.lookX += (event.clientX - lastX) * 1.7;
+      this.lookY += (event.clientY - lastY) * 1.7;
+      lastX = event.clientX; lastY = event.clientY;
+    });
+    const releaseLook = (event) => { if (event.pointerId === lookId) lookId = null; };
+    lookArea.addEventListener("pointerup", releaseLook);
+    lookArea.addEventListener("pointercancel", releaseLook);
+
+    const buttonActions = {
+      interact: { key: "e", hold: true }, jump: { key: " ", hold: false },
+      sprint: { sprint: true, hold: true }, magnetic: { call: () => abilities.handleAbilityPress() },
+      scan: { call: () => abilities.triggerScannerPulse() }, chrono: { call: () => abilities.triggerChronoSense() },
+      timeline: { call: () => timeline.requestSwitch() }, repair: { key: "e", hold: true }, energy: { call: () => abilities.handleAbilityPress() },
+      map: { call: openMap }, pause: { call: togglePause }
+    };
+    root.querySelectorAll("[data-action]").forEach((button) => {
+      const action = buttonActions[button.dataset.action];
+      if (!action) return;
+      const down = (event) => {
+        event.preventDefault(); event.stopPropagation();
+        if (button.dataset.held) return;
+        if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
+        button.dataset.held = "true";
+        button.classList.add("is-pressed");
+        if (action.key === " ") this.jumpRequested = true;
+        else if (action.key) this.setTouchKey(action.key, true);
+        if (action.sprint) this.sprintHeld = true;
+        if (action.call) action.call();
+      };
+      const up = (event) => {
+        event.preventDefault(); button.classList.remove("is-pressed");
+        if (action.key) this.setTouchKey(action.key, false);
+        if (action.sprint) this.sprintHeld = false;
+        delete button.dataset.held;
+      };
+      button.addEventListener("pointerdown", down);
+      button.addEventListener("pointerup", up);
+      button.addEventListener("pointercancel", up);
+      button.addEventListener("lostpointercapture", up);
+    });
+    return { camera };
   }
 
   consumeLook() {
@@ -138,8 +231,8 @@ export class Controls {
   isKeyDown(key) {
     const lower = key.toLowerCase();
     if (lower === "e") {
-      return this.keys.has(this.bindings.interact);
+      return this.keys.has(this.bindings.interact) || this.touchKeys.has("e");
     }
-    return this.keys.has(lower);
+    return this.keys.has(lower) || this.touchKeys.has(lower);
   }
 }

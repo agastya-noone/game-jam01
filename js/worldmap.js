@@ -88,6 +88,8 @@ export class WorldMap {
     this.dragMoved = false;
     this.dragStartX = 0;
     this.dragStartY = 0;
+    this.pointers = new Map();
+    this.pinchDistance = 0;
     this.previewTimeline = world.worldState.currentTimeline || "FUTURE";
     this.selectedLocation = null;
     this.waypoint = null;
@@ -363,7 +365,18 @@ export class WorldMap {
       this.dragStartX = e.clientX;
       this.dragStartY = e.clientY;
     };
-    canvas.addEventListener("mousedown", this.onMouseDown);
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!this.isOpen) return;
+      canvas.setPointerCapture(e.pointerId);
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.pointers.size === 2) {
+        const pts = [...this.pointers.values()];
+        this.pinchDistance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        this.dragging = false;
+        return;
+      }
+      this.onMouseDown(e);
+    });
 
     this.onMouseMove = (e) => {
       if (!this.isOpen || !this.dragging) return;
@@ -378,7 +391,25 @@ export class WorldMap {
       this.dragStartY = e.clientY;
       this.render();
     };
-    window.addEventListener("mousemove", this.onMouseMove);
+    canvas.addEventListener("pointermove", (e) => {
+      if (!this.isOpen || !this.pointers.has(e.pointerId)) return;
+      if (this.pointers.size >= 2) {
+        const previous = [...this.pointers.values()];
+        const oldDistance = Math.hypot(previous[0].x - previous[1].x, previous[0].y - previous[1].y);
+        const oldMidX = (previous[0].x + previous[1].x) / 2;
+        const oldMidY = (previous[0].y + previous[1].y) / 2;
+        this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const pts = [...this.pointers.values()];
+        const distance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        this.panX += (pts[0].x + pts[1].x) / 2 - oldMidX;
+        this.panY += (pts[0].y + pts[1].y) / 2 - oldMidY;
+        if (oldDistance > 0) this.zoom = Math.max(0.8, Math.min(3.2, this.zoom * distance / oldDistance));
+        this.render();
+        return;
+      }
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      this.onMouseMove(e);
+    });
 
     this.onMouseUp = (e) => {
       if (!this.isOpen || !this.dragging) return;
@@ -387,7 +418,16 @@ export class WorldMap {
         this.handleMapClick(e.clientX, e.clientY);
       }
     };
-    window.addEventListener("mouseup", this.onMouseUp);
+    canvas.addEventListener("pointerup", (e) => {
+      if (!this.isOpen) return;
+      const wasPinch = this.pointers.size > 1;
+      this.pointers.delete(e.pointerId);
+      if (!wasPinch) this.onMouseUp(e);
+      if (this.pointers.size === 0) this.dragging = false;
+    });
+    canvas.addEventListener("pointercancel", (e) => {
+      this.pointers.delete(e.pointerId); this.dragging = false;
+    });
 
     this.elements.btnZoomIn.addEventListener("click", () => this.setZoom(this.zoom + 0.25));
     this.elements.btnZoomOut.addEventListener("click", () => this.setZoom(this.zoom - 0.25));

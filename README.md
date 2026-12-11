@@ -28,6 +28,8 @@ You control a small maintenance robot, the sole surviving inhabitant in the ruin
 | `Enter` / `X` | Skip story intro (`X` also closes dialogue) |
 | `Esc` | Release pointer lock |
 
+On touch-capable devices, use the bottom-left joystick to move, drag the open right-side screen area to look, and use the bottom-right action buttons for jump, interaction, sprint, map, timeline and unlocked abilities. The map supports one-finger pan and two-finger pinch zoom. Desktop keyboard and mouse controls remain available.
+
 ## Technology Used
 
 - **Three.js** (`0.170.0` via ES module import map in `index.html`)
