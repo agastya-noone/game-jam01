@@ -1,12 +1,13 @@
 import * as THREE from "three";
 
 export class Navigation {
-  constructor(scene, robot, world, inventory, reconstruction, elements) {
+  constructor(scene, robot, world, inventory, reconstruction, elements, controls = null) {
     this.robot = robot;
     this.world = world;
     this.inventory = inventory;
     this.reconstruction = reconstruction;
     this.elements = elements;
+    this.controls = controls;
 
     this.elapsedTime = 0;
     this.targetPos = new THREE.Vector3();
@@ -226,7 +227,10 @@ export class Navigation {
       this.lastTimelineNote = objective.timelineNote;
     }
 
-    const hintText = this.showHints && objective.hint ? objective.hint : "";
+    let hintText = this.showHints && objective.hint ? objective.hint : "";
+    if (hintText && this.controls?.isTouchMode()) {
+      hintText = hintText.replace("Press Interact (E)", "Tap USE").replace("press F", "tap TIME");
+    }
     if (this.elements.hint && this.lastHint !== hintText) {
       this.elements.hint.textContent = hintText;
       this.elements.hint.hidden = !hintText;

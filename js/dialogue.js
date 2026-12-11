@@ -52,11 +52,23 @@ export class DialogueSystem {
     this.renderIntro();
   }
 
+  advanceDialogue() {
+    if (!this.activeNpc) return;
+    if (this.lineIndex < this.lines.length - 1) {
+      this.lineIndex += 1;
+      this.renderDialogue();
+    } else {
+      this.closeDialogue();
+    }
+  }
+
   renderIntro() {
     const active = this.introIndex >= 0 && this.introIndex < INTRO_STEPS.length;
     this.elements.introBanner.hidden = !active;
     if (active) {
       this.elements.introText.textContent = INTRO_STEPS[this.introIndex];
+      if (this.elements.introPrompt) this.elements.introPrompt.textContent = this.controls.getInputLabel("Enter or X to skip", "SKIP", "ENTER OR X TO SKIP");
+      if (this.elements.skipIntroButton) this.elements.skipIntroButton.hidden = !this.controls.isTouchMode();
     }
   }
 
@@ -277,16 +289,27 @@ export class DialogueSystem {
           this.elements.choices.replaceChildren();
         }
       }
+      const interactLabel = this.controls.getInputLabel(this.controls.bindings.interact, "USE", this.controls.bindings.interact.toUpperCase());
       this.elements.prompt.textContent =
-        this.lineIndex < this.lines.length - 1
-          ? "Press E to continue  ·  Walk away or press X to close"
-          : "Press E or X to close";
+        this.controls.isTouchMode()
+          ? (this.lineIndex < this.lines.length - 1 ? "Tap the dialogue or CONTINUE · Walk away to close" : "Walk away to close")
+          : (this.lineIndex < this.lines.length - 1 ? `${interactLabel} to continue · Walk away or press X to close` : `${interactLabel} or X to close`);
+      if (this.elements.continueButton) this.elements.continueButton.hidden = !this.controls.isTouchMode() || this.lineIndex >= this.lines.length - 1;
       this.lastDialogueKey = key;
     }
   }
 
   update(deltaTime) {
     this.updateIntro(deltaTime);
+
+    if (this.activeNpc && this.elements.prompt) {
+      const interactLabel = this.controls.getInputLabel(this.controls.bindings.interact, "USE", this.controls.bindings.interact.toUpperCase());
+      const nextPrompt = this.controls.isTouchMode()
+        ? (this.lineIndex < this.lines.length - 1 ? "Tap the dialogue or CONTINUE · Walk away to close" : "Walk away to close")
+        : (this.lineIndex < this.lines.length - 1 ? `${interactLabel} to continue · Walk away or press X to close` : `${interactLabel} or X to close`);
+      if (this.elements.prompt.textContent !== nextPrompt) this.elements.prompt.textContent = nextPrompt;
+      if (this.elements.continueButton) this.elements.continueButton.hidden = !this.controls.isTouchMode() || this.lineIndex >= this.lines.length - 1;
+    }
 
     const interactHeld = this.controls.isKeyDown("e");
     const pressedThisFrame = interactHeld && !this.wasInteractHeld;
@@ -298,12 +321,7 @@ export class DialogueSystem {
       if (dx * dx + dz * dz > NPC_CLOSE_DISTANCE * NPC_CLOSE_DISTANCE || this.controls.isKeyDown("x")) {
         this.closeDialogue();
       } else if (pressedThisFrame) {
-        if (this.lineIndex < this.lines.length - 1) {
-          this.lineIndex += 1;
-          this.renderDialogue();
-        } else {
-          this.closeDialogue();
-        }
+        this.advanceDialogue();
       }
       if (this.lastHint) {
         if (this.elements.hint.textContent === this.lastHint) {
@@ -324,7 +342,7 @@ export class DialogueSystem {
       return;
     }
 
-    const nextHint = nearbyNpc ? `E  ·  Talk to ${nearbyNpc.name}` : "";
+    const nextHint = nearbyNpc ? `${this.controls.getInputLabel("E", "USE", "E")} · Talk to ${nearbyNpc.name}` : "";
     if (nextHint) {
       if (!this.elements.hint.textContent || this.elements.hint.textContent === this.lastHint) {
         this.elements.hint.textContent = nextHint;

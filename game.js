@@ -267,7 +267,8 @@ function startGame() {
       text: document.querySelector("#objective-text"),
       timelineNote: document.querySelector("#objective-timeline-note"),
       hint: document.querySelector("#objective-hint")
-    }
+    },
+    controls
   );
   dialogue = new DialogueSystem(
     robot,
@@ -286,7 +287,10 @@ function startGame() {
       name: document.querySelector("#dialogue-name"),
       body: document.querySelector("#dialogue-body"),
       choices: document.querySelector("#dialogue-choices"),
-      prompt: document.querySelector("#dialogue-prompt")
+      prompt: document.querySelector("#dialogue-prompt"),
+      introPrompt: document.querySelector("#story-intro-prompt"),
+      skipIntroButton: document.querySelector("#btn-skip-intro"),
+      continueButton: document.querySelector("#btn-dialogue-continue")
     }
   );
   worldMap = new WorldMap(world, robot, {
@@ -315,6 +319,50 @@ function startGame() {
   };
 
   const touchControls = document.querySelector("#touch-controls");
+  const skipIntroButton = document.querySelector("#btn-skip-intro");
+  const skipCinematicButton = document.querySelector("#btn-skip-cinematic");
+  const continueDialogueButton = document.querySelector("#btn-dialogue-continue");
+  const continueLevelButton = document.querySelector("#btn-level-continue");
+  const storyIntroPrompt = document.querySelector("#story-intro-prompt");
+  const levelCompletePrompt = document.querySelector("#level-complete-prompt");
+  function updateInputModeUI(mode) {
+    const touch = mode === "touch";
+    if (storyIntroPrompt) storyIntroPrompt.textContent = touch ? "Tap SKIP to skip" : "Press Enter or X to skip";
+    if (skipIntroButton) skipIntroButton.hidden = !touch || dialogue.introIndex < 0;
+    if (skipCinematicButton) skipCinematicButton.hidden = !touch || followCamera.cinematicTime <= 0;
+    if (levelCompletePrompt) levelCompletePrompt.textContent = touch ? "Tap CONTINUE to continue" : "Press Enter or X to continue";
+    if (continueDialogueButton) continueDialogueButton.hidden = !touch || !dialogue.activeNpc || dialogue.lineIndex >= dialogue.lines.length - 1;
+    if (continueLevelButton) continueLevelButton.hidden = !touch || timeline.levelCompleteTime <= 0;
+    document.querySelectorAll(".controls, #controls-panel .settings-list").forEach((el) => el.classList.toggle("touch-mode", touch));
+    const guide = document.querySelectorAll("#controls-panel .setting-row");
+    const touchLabels = ["Joystick / drag", "JUMP button", "Drag screen", "USE button", "MAG button", "TIME button", "COMPARE button", "MAP button", "SKIP button", "PAUSE button"];
+    guide.forEach((row, index) => {
+      const key = row.querySelector("kbd");
+      if (!key) return;
+      if (!key.dataset.desktopLabel) key.dataset.desktopLabel = key.textContent;
+      const mobileLabel = touchLabels[index];
+      if (mobileLabel) key.textContent = touch ? mobileLabel : key.dataset.desktopLabel;
+    });
+    const prompt = document.querySelector("#start-prompt");
+    if (prompt && !gameStarted) prompt.textContent = touch ? "Tap anywhere to begin" : "Click anywhere to begin";
+    const holdLabel = document.querySelector("#salvage-hold-label");
+    if (holdLabel) holdLabel.textContent = touch ? "HOLD USE" : "HOLD E";
+    const magneticHint = document.querySelector("#magnetic-key-hint");
+    if (magneticHint) magneticHint.textContent = touch ? "MAG" : "Q";
+    const bindStatus = document.querySelector("#bind-status");
+    if (bindStatus) bindStatus.textContent = touch ? "Keyboard binding: choose a key on your keyboard." : "Press a key to bind...";
+    if (upgradeModal && !upgradeModal.hidden) renderUpgradeModal();
+  }
+  controls.onInputModeChange = updateInputModeUI;
+  if (touchCapable) controls.setInputMode("touch");
+  skipIntroButton.addEventListener("click", () => dialogue.skipIntro());
+  skipCinematicButton.addEventListener("click", () => followCamera.skipCinematic());
+  continueDialogueButton.addEventListener("click", () => dialogue.advanceDialogue());
+  document.querySelector("#dialogue-panel").addEventListener("click", (event) => {
+    if (event.target.closest("button")) return;
+    if (controls.isTouchMode()) dialogue.advanceDialogue();
+  });
+  continueLevelButton.addEventListener("click", () => { timeline.levelCompleteTime = 0; timeline.elements.levelCompletePanel.hidden = true; });
   const touchScan = touchControls.querySelector('[data-action="scan"]');
   const touchChrono = touchControls.querySelector('[data-action="chrono"]');
   const touchMagnetic = touchControls.querySelector('[data-action="magnetic"]');
@@ -395,7 +443,9 @@ function startGame() {
         const desc = document.createElement("div");
         desc.style.fontSize = "11px";
         desc.style.opacity = "0.78";
-        desc.textContent = cat.desc;
+        desc.textContent = controls.isTouchMode()
+          ? cat.desc.replace("(Q)", "(MAG button)").replace("Scanner Pulse (1)", "Scanner Pulse (SCAN button)").replace("Chrono Sense (2)", "Chrono Sense (CHRONO button)")
+          : cat.desc;
         info.append(title, desc);
 
         const btn = document.createElement("button");
@@ -856,6 +906,9 @@ function startGame() {
     if (!gameStarted || isPaused) {
       return;
     }
+    if (skipCinematicButton) skipCinematicButton.hidden = !controls.isTouchMode() || followCamera.cinematicTime <= 0;
+    if (skipIntroButton) skipIntroButton.hidden = !controls.isTouchMode() || dialogue.introIndex < 0;
+    if (continueLevelButton) continueLevelButton.hidden = !controls.isTouchMode() || timeline.levelCompleteTime <= 0;
     if (controls.isKeyDown("enter") || controls.isKeyDown("x")) {
       followCamera.skipCinematic();
     }

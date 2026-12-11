@@ -11,6 +11,7 @@ export class Controls {
     this.timelineSwitchRequested = false;
     this.interactRequested = false;
     this.canvas = canvas;
+    this.inputMode = "keyboard";
     this.onPointerLockChange = onPointerLockChange;
     this.bindings = {
       interact: "e",
@@ -24,11 +25,13 @@ export class Controls {
     this.handleKeyUp = this.handleKeyUp.bind(this);
     this.handleMouseMove = this.handleMouseMove.bind(this);
     this.handlePointerLockChange = this.handlePointerLockChange.bind(this);
+    this.handlePointerDown = this.handlePointerDown.bind(this);
 
     window.addEventListener("keydown", this.handleKeyDown);
     window.addEventListener("keyup", this.handleKeyUp);
     document.addEventListener("mousemove", this.handleMouseMove);
     document.addEventListener("pointerlockchange", this.handlePointerLockChange);
+    document.addEventListener("pointerdown", this.handlePointerDown, true);
     canvas.addEventListener("click", () => {
       if (document.pointerLockElement !== canvas) {
         try {
@@ -58,6 +61,7 @@ export class Controls {
   }
 
   handleKeyDown(event) {
+    this.setInputMode("keyboard");
     const key = event.key.toLowerCase();
     if (
       [" ", "arrowup", "arrowdown", "arrowleft", "arrowright", this.bindings.timeline].includes(key)
@@ -91,8 +95,28 @@ export class Controls {
     }
   }
 
+  setInputMode(mode) {
+    if (this.inputMode === mode) return;
+    this.inputMode = mode;
+    this.onInputModeChange?.(mode);
+  }
+
+  isTouchMode() { return this.inputMode === "touch"; }
+
+  getActionHint(key, touchLabel) {
+    return this.isTouchMode() ? `Tap ${touchLabel}` : `Press ${key}`;
+  }
+
+  getInputLabel(key, touchLabel, keyboardLabel = key.toUpperCase()) {
+    return this.isTouchMode() ? `Tap ${touchLabel}` : `Press ${keyboardLabel}`;
+  }
+
   handlePointerLockChange() {
     this.onPointerLockChange(document.pointerLockElement === this.canvas);
+  }
+
+  handlePointerDown(event) {
+    if (event.pointerType === "touch") this.setInputMode("touch");
   }
 
   getMovement() {
@@ -133,6 +157,7 @@ export class Controls {
     };
     stick.addEventListener("pointerdown", (event) => {
       event.preventDefault(); event.stopPropagation();
+      if (event.pointerType === "touch") this.setInputMode("touch");
       if (stickId !== null) return;
       stickId = event.pointerId; stick.setPointerCapture(stickId); stickUpdate(event);
     });
@@ -145,6 +170,7 @@ export class Controls {
     stick.addEventListener("pointercancel", releaseStick);
     lookArea.addEventListener("pointerdown", (event) => {
       if (event.target.closest("button") || lookId !== null) return;
+      if (event.pointerType === "touch") this.setInputMode("touch");
       lookId = event.pointerId; lastX = event.clientX; lastY = event.clientY;
       lookArea.setPointerCapture(lookId);
     });
@@ -163,6 +189,7 @@ export class Controls {
       sprint: { sprint: true, hold: true }, magnetic: { call: () => abilities.handleAbilityPress() },
       scan: { call: () => abilities.triggerScannerPulse() }, chrono: { call: () => abilities.triggerChronoSense() },
       timeline: { call: () => timeline.requestSwitch() }, repair: { key: "e", hold: true }, energy: { call: () => abilities.handleAbilityPress() },
+      compare: { call: () => timeline.compareNearestLandmark() },
       map: { call: openMap }, pause: { call: togglePause }
     };
     root.querySelectorAll("[data-action]").forEach((button) => {
@@ -170,6 +197,7 @@ export class Controls {
       if (!action) return;
       const down = (event) => {
         event.preventDefault(); event.stopPropagation();
+        if (event.pointerType === "touch") this.setInputMode("touch");
         if (button.dataset.held) return;
         if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
         button.dataset.held = "true";

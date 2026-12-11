@@ -130,12 +130,13 @@ export class Interactions {
       cache.itemId = item.id;
     }
     if (cache.isSalvaging !== isSalvaging) {
-      this.elements.prompt.textContent = isSalvaging
-        ? "Hold E to salvage"
-        : "Press E to interact";
       this.elements.progressSection.hidden = !isSalvaging;
       cache.isSalvaging = isSalvaging;
     }
+    const promptText = this.controls.isTouchMode()
+      ? (isSalvaging ? "Hold USE to salvage" : "Tap USE to interact")
+      : (isSalvaging ? `Hold ${this.controls.bindings.interact.toUpperCase()} to salvage` : `Press ${this.controls.bindings.interact.toUpperCase()} to interact`);
+    if (this.elements.prompt.textContent !== promptText) this.elements.prompt.textContent = promptText;
     if (isSalvaging) {
       const percent = Math.round(Math.min(this.progress, 1) * 100);
       if (cache.percent !== percent) {

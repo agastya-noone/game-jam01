@@ -133,7 +133,7 @@ export class Abilities {
     this.activeTarget = target;
     this.particleTimer = 0;
     this.sound?.playAbility();
-    this.showMessage("Magnetic pull engaged. Press Q to release.");
+    this.showMessage(this.controls.isTouchMode() ? "Magnetic pull engaged. Tap MAG to release." : "Magnetic pull engaged. Press Q to release.");
   }
 
   triggerScannerPulse() {
@@ -343,11 +343,11 @@ export class Abilities {
     if (!isEquipped) {
       statusText = "LOCKED";
     } else if (this.activeTarget) {
-      statusText = "PULLING · Q TO RELEASE";
+      statusText = this.controls.isTouchMode() ? "PULLING · TAP MAG TO RELEASE" : "PULLING · Q TO RELEASE";
     } else if (this.cooldown > 0) {
       statusText = `COOLDOWN · ${this.cooldown.toFixed(1)}s`;
     } else {
-      statusText = "READY · PRESS Q";
+      statusText = this.controls.isTouchMode() ? "READY · TAP MAG" : "READY · PRESS Q";
     }
 
     if (cache.statusText !== statusText) {
@@ -374,7 +374,9 @@ export class Abilities {
       const chronoText = (this.reconstruction.levels?.chrono || 0) >= 1
         ? (this.chronoCooldown > 0 ? `${this.chronoCooldown.toFixed(1)}s` : "READY")
         : "LOCKED";
-      const extraText = `1: Scan (${scanText}) · 2: Chrono (${chronoText})`;
+      const extraText = this.controls.isTouchMode()
+        ? `SCAN (${scanText}) · CHRONO (${chronoText})`
+        : `1: Scan (${scanText}) · 2: Chrono (${chronoText})`;
       if (cache.extraText !== extraText) {
         this.elements.extraAbilities.textContent = extraText;
         cache.extraText = extraText;
