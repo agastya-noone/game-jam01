@@ -2,6 +2,15 @@
 
 Chronological record of development work on `RE:ASSEMBLE` (`GAME-JAM-95666b3`).
 
+## 2026-12-12 — Mobile Cinematic Skip Hit Testing
+- **Task requested**: Trace the mobile cinematic skip failure, connect touch to desktop X skip logic, inspect related touch interactions, and test mobile/desktop behavior.
+- **Root cause**: `#btn-skip-cinematic` and sibling touch utility controls were descendants of `.hud { pointer-events: none; z-index: 1; }`. The buttons therefore could not receive pointer/click input, and the HUD stacking context sat beneath the `z-index: 4` touch-look layer. The X key bypassed that blocked button and called `FollowCamera.skipCinematic()` from `game.js`'s update loop.
+- **Files modified**: `game.js`, `js/camera.js`, `style.css`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `NEXT_TASKS.md`, `AGENT_LOG.md`.
+- **Changes made**: Added guarded `skipCurrentCinematic()` shared by X/Enter and the mobile cinematic button; made camera skip idempotent; raised the non-hit-testing HUD layer above touch controls and enabled pointer events for touch utility buttons, intro banner, and dialogue panels; added pressed feedback.
+- **Checks performed**: `git diff --check`; attempted to open the local game in the touch-emulation browser and requested `http://127.0.0.1:8000/` locally.
+- **Test results**: Browser reported `ERR_CONNECTION_TIMED_OUT`; local HTTP request also timed out, and no Python server process was running. Actual interaction, orientation, desktop regression, and physical hardware remain unverified.
+- **Remaining problems**: Browser verification is still required for new game -> intro/cinematic -> touch skip -> movement, repeat taps, portrait/landscape, dialogue/continue, and X/Enter regression.
+
 ## 2026-12-12 — Adaptive Keyboard and Touch Instructions
 - **Task requested**: Audit all keyboard-specific gameplay instructions and adapt prompts and controls to the active input device while preserving desktop and hybrid support.
 - **Files modified**: `game.js`, `index.html`, `style.css`, `js/controls.js`, `js/dialogue.js`, `js/interactions.js`, `js/navigation.js`, `js/puzzles.js`, `js/reconstruction.js`, `js/timeline.js`, `js/abilities.js`, `README.md`, `PROJECT_STATUS.md`, `NEXT_TASKS.md`, `CHANGELOG.md`.

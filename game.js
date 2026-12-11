@@ -325,6 +325,10 @@ function startGame() {
   const continueLevelButton = document.querySelector("#btn-level-continue");
   const storyIntroPrompt = document.querySelector("#story-intro-prompt");
   const levelCompletePrompt = document.querySelector("#level-complete-prompt");
+  function skipCurrentCinematic() {
+    if (followCamera.cinematicTime <= 0) return false;
+    return followCamera.skipCinematic();
+  }
   function updateInputModeUI(mode) {
     const touch = mode === "touch";
     if (storyIntroPrompt) storyIntroPrompt.textContent = touch ? "Tap SKIP to skip" : "Press Enter or X to skip";
@@ -356,7 +360,7 @@ function startGame() {
   controls.onInputModeChange = updateInputModeUI;
   if (touchCapable) controls.setInputMode("touch");
   skipIntroButton.addEventListener("click", () => dialogue.skipIntro());
-  skipCinematicButton.addEventListener("click", () => followCamera.skipCinematic());
+  skipCinematicButton.addEventListener("click", skipCurrentCinematic);
   continueDialogueButton.addEventListener("click", () => dialogue.advanceDialogue());
   document.querySelector("#dialogue-panel").addEventListener("click", (event) => {
     if (event.target.closest("button")) return;
@@ -910,7 +914,7 @@ function startGame() {
     if (skipIntroButton) skipIntroButton.hidden = !controls.isTouchMode() || dialogue.introIndex < 0;
     if (continueLevelButton) continueLevelButton.hidden = !controls.isTouchMode() || timeline.levelCompleteTime <= 0;
     if (controls.isKeyDown("enter") || controls.isKeyDown("x")) {
-      followCamera.skipCinematic();
+      skipCurrentCinematic();
     }
     const look = controls.consumeLook();
     followCamera.rotate(look.x, look.y);

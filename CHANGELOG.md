@@ -17,6 +17,7 @@ All notable changes to `RE:ASSEMBLE` (`GAME-JAM-95666b3`) are documented in this
 - `BUG_REPORT.md` & `PHASE_18_ROADMAP.md`.
 
 ### Fixed
+- **Mobile cinematic and intro taps**: Restored hit testing for the HUD's touch utility controls, placed the HUD above the transparent touch-look layer, and gave intro/dialogue panels interactive pointer handling. Desktop X and the mobile cinematic button now use the same guarded `skipCurrentCinematic()` path; skip is idempotent and gives pressed feedback.
 - Camera-vs-collider push-out in `js/camera.js`, `reduceParticles` wiring across `game.js`/`js/world.js`/`js/timeline.js`/`js/interactions.js`/`js/abilities.js`, `Escape` canceling key rebinding, and clean `New Game` reload after returning to Main Menu.
 - **Phase 15 (Accessibility & Settings)**: `js/settings.js` (`SettingsStore` with `Restore Defaults` and `reassemble_settings_v2` persistence), key rebinding with conflict detection in `js/controls.js`, camera sensitivity/invert-Y/smoothing/distance options in `js/camera.js`, quality presets, fullscreen toggle, subtitles, text size, high UI contrast, reduce flashing/particles, and `#objective-hint` in `js/navigation.js`, `index.html`, `style.css`, and `game.js`.
 - **Phase 14 (Visual Identity & Cinematics)**: Robot torso repair detail and personality reactions (`discovery`, `celebrate`, `sad`, idle look-at) in `js/robot.js`; skippable cinematic camera shots (`startCinematic`/`skipCinematic`) in `js/camera.js`; orbiting Chrono Anchor and ambient dust motes in `js/world.js`.

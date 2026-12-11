@@ -35,7 +35,7 @@ canvas {
 .hud {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 5;
   pointer-events: none;
 }
 
@@ -97,6 +97,7 @@ h1 span {
   background: rgba(17, 29, 29, 0.9);
   text-align: center;
   transform: translateX(-50%);
+  pointer-events: auto;
 }
 
 .story-intro-text {
@@ -114,7 +115,9 @@ h1 span {
   letter-spacing: 0.08em;
 }
 
-.touch-utility-btn { min-height: 48px; min-width: 124px; padding: 12px 18px; font-size: 12px; touch-action: manipulation; }
+.touch-utility-btn { min-height: 48px; min-width: 124px; padding: 12px 18px; font-size: 12px; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.touch-utility-btn:active,
+.touch-utility-btn.is-pressed { transform: scale(.96); filter: brightness(1.25); }
 .touch-utility-btn[hidden] { display: none !important; }
 .story-intro .touch-utility-btn { margin: 10px auto 0; }
 .cinematic-skip { position: absolute; z-index: 8; top: max(78px, calc(58px + env(safe-area-inset-top))); right: max(16px, env(safe-area-inset-right)); }
@@ -579,6 +582,7 @@ kbd {
   width: min(350px, calc(100vw - 32px));
   padding: 16px 18px;
   transform: translateX(-50%);
+  pointer-events: auto;
 }
 
 .repair-panel {

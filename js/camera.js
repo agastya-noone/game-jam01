@@ -31,7 +31,9 @@ export class FollowCamera {
   }
 
   skipCinematic() {
+    if (this.cinematicTime <= 0) return false;
     this.cinematicTime = 0;
+    return true;
   }
 
   rotate(horizontal, vertical) {

@@ -55,7 +55,7 @@ Last inspected: 2026-12-11 (commit `95666b3` + current working tree changes in `
 
 ## IN PROGRESS
 
-- **Mobile touch adaptation and adaptive prompts (implemented in code, runtime unverified)**: Added touch movement/look/action layer, adaptive viewport/HUD, mobile map gestures, renderer quality scaling, centralized active-input detection, mode-aware instructions, and tap controls for dialogue, intro/cinematic skip, and level-complete continuation. Keyboard support remains wired for desktop and hybrid devices. Local browser verification could not reach the server in this environment; real hardware testing remains required.
+- **Mobile touch adaptation and adaptive prompts (partially runtime unverified)**: Added touch movement/look/action layer, adaptive viewport/HUD, mobile map gestures, renderer quality scaling, centralized active-input detection, mode-aware instructions, and tap controls for dialogue, intro/cinematic skip, and level-complete continuation. A HUD `pointer-events`/stacking bug that blocked touch utility buttons and dialogue taps has been fixed; live browser interaction verification could not reach the local server in this environment. Keyboard support remains wired for desktop and hybrid devices; real hardware testing remains required.
 
 - **Live Browser Verification & Tuning**:
   - End-to-end browser verification of the redesigned Nuclear Disaster Site, road traversal, collision boundaries, Mission 1 Two-Screw flow, NPC dialogue, and FPS measurement.
@@ -71,5 +71,5 @@ Last inspected: 2026-12-11 (commit `95666b3` + current working tree changes in `
 
 ## KNOWN BUGS / UNVERIFIED ITEMS
 
-- **Unverified Runtime Behavior**: Browser verification subagents were canceled before returning results; live runtime testing in Chrome/Edge at `http://localhost:8000/` is required to confirm zero runtime errors, smooth walking speed, visual framing from the house, and FPS.
+- **Unverified Runtime Behavior**: Live runtime testing in Chrome/Edge at `http://localhost:8000/` is required to confirm mobile cinematic skip, portrait/landscape touch layouts, desktop regressions, zero runtime errors, smooth walking speed, visual framing from the house, and FPS.
 - **Git Working Tree**: Changes since commit `95666b3` are currently uncommitted in `GAME-JAM-95666b3`.
