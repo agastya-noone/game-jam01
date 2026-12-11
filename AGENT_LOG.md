@@ -1,0 +1,64 @@
+# AGENT_LOG.md
+
+Chronological record of development work on `RE:ASSEMBLE` (`GAME-JAM-95666b3`).
+
+---
+
+## Historical Git Commits (Inspected via `git log`)
+
+- **2026-12-11 — `08e6d25` (`Initial commit`)**: Initial Three.js game setup, robot, camera, controls, world, and salvage/inventory/reconstruction/abilities systems.
+- **2026-12-11 — `e6ce71d` (`corrected movement errors`)**: Movement fixes on initial codebase.
+- **2026-12-11 — `95666b3` (`Time Travel`)**: Added `js/timeline.js`, Chrono Anchor, Power Relay, Power Grid, Future Machine, and Powered Relay Actuator (`futureSalvage`).
+
+---
+
+## 2026-12-11 — Collision System Implementation
+- **Task requested**: Implement a lightweight 2D XZ collision system (`ROBOT_RADIUS = 0.55`) with smooth wall sliding, walkable roads/ground, solid buildings/objects, and dynamic visibility/collection updates.
+- **Files inspected**: `game.js`, `js/world.js`, `js/controls.js`, `js/camera.js`, `js/robot.js`, `js/timeline.js`, `js/interactions.js`, `js/reconstruction.js`, `js/abilities.js`, `js/inventory.js`, `index.html`.
+- **Files modified / created**: Created `js/collision.js`; modified `js/world.js`, `game.js`.
+- **Changes made**: Added `resolveCollisions` (2-pass circle-vs-box and circle-vs-circle push-out), registered solid colliders in `js/world.js` while excluding ground and road segments, and integrated `resolveCollisions` into `game.js`.
+- **Tests performed**: Launched browser verification subagent (`fb5a9231`).
+- **Test results**: Subagent canceled by user before returning results; runtime tests unverified.
+- **Remaining problems**: Live browser verification still needed.
+
+## 2026-12-11 — World Clarity, Navigation & Performance
+- **Task requested**: Improve road/landmark visibility and lighting contrast, add an objective HUD and floating 3D arrow (with timeline-shift notices), and optimize geometries, lights, vector allocations, and HUD DOM updates.
+- **Files inspected**: `style.css`, `index.html`, `game.js`, `js/world.js`, `js/camera.js`, `js/timeline.js`, `js/interactions.js`, `js/reconstruction.js`, `js/abilities.js`.
+- **Files modified / created**: Created `js/navigation.js`; modified `js/world.js`, `js/camera.js`, `js/timeline.js`, `js/interactions.js`, `js/reconstruction.js`, `js/abilities.js`, `game.js`, `index.html`, `style.css`.
+- **Changes made**: Added `#objective-panel` + 3D `Navigation` arrow, shared `CYLINDER_8` geometry, reduced shadow map to `1024x1024`, removed 4 redundant `PointLight`s from `createPowerGrid`, preallocated `FollowCamera` vectors, and added HUD DOM caching.
+- **Tests performed**: Launched browser verification subagent (`0504006b`).
+- **Test results**: Subagent canceled by user before returning results; runtime tests unverified.
+- **Remaining problems**: Live browser verification still needed.
+
+## 2026-12-11 — Story Introduction, NPCs & Two-Screw Mission 1
+- **Task requested**: Always start in the `FUTURE` timeline, add a brief skippable story intro + 3 NPCs with story clues and `E` dialogue, and redesign Mission 1 around preventing the Two-Screw mistake in the Past so the worker tightens both screws and transforms the Future city.
+- **Files inspected**: `js/world.js`, `js/timeline.js`, `js/navigation.js`, `game.js`, `index.html`, `style.css`.
+- **Files modified / created**: Created `js/dialogue.js`; modified `js/world.js`, `js/timeline.js`, `js/navigation.js`, `js/robot.js`, `game.js`, `index.html`, `style.css`.
+- **Changes made**: Set initial timeline to `FUTURE`, added robot wake-up animation, added 3 NPCs (`M-04`, `G-12`, `E-09`) hidden in ruined Future and active in Past/Restored Future, added Maintenance Log Terminal, worker screw-tightening animation (`2.2s`), and `"One small mistake. An entire city saved."` transformation.
+- **Tests performed**: Launched browser verification subagents (`1451b76c`, `19d90260`, `fa40a179`, `81dacdd0`, `9835d8aa`).
+- **Test results**: All canceled by user before returning results; runtime tests unverified.
+- **Remaining problems**: Live browser verification still needed.
+
+## 2026-12-11 — Major World Redesign & Connected Nuclear Disaster Site
+- **Task requested**: Redesign world with Player's House, Demolished Nuclear Power Plant, connected Coolant Junction beside the reactor (with pipes, valves, leaks, puddles, steam, storytelling props), Demolished Factory (Level 2), and Demolished Railway & Train (Level 3).
+- **Files inspected**: `js/world.js`, `js/timeline.js`.
+- **Files modified**: `js/world.js`, `js/timeline.js`.
+- **Changes made**: Built `buildPlayerHouse` `(0, -6.8)`, `buildNuclearPlant` `(0, 106)` with cooling towers `(±21, 103)`, moved Coolant Junction `relay` to `(-6.5, 91)`, `evidenceTerminal` to `(-10.2, 89.5)`, and `M-04` to `(-4.2, 89.5)`, connected junction to reactor with large pipes, added coolant leaks/puddles/steam/smoke/sparks/warning beacon, warning signs, damaged cart `(-14, 82)`, scattered tools/documents, `buildDemolishedFactory` `(-58, 42)`, `buildDemolishedRailway` `(58, 52)`, and West/East branch roads.
+- **Tests performed**: Launched browser verification subagents (`c3689c84`, `e7d20782`).
+- **Test results**: Canceled by user before returning results; runtime tests unverified.
+- **Remaining problems**: Live browser verification of the new coordinates, visual framing, FPS, and Mission 1 E2E flow is still pending.
+
+## 2026-12-11 — Phases 6–13 Implementation & Browser UI Verification
+- **Tasks requested**: Robot reconstruction upgrades, environmental puzzles, procedural audio, UI/Save system, polish & presentation, story/Origin/3 endings, and replayability/side missions/achievements.
+- **Files modified / created**: Created `js/audio.js`, `js/save.js`; updated `index.html`, `style.css`, `game.js`, `js/controls.js`, `js/world.js`, `js/timeline.js`, `js/dialogue.js`, `js/reconstruction.js`, `js/abilities.js`.
+- **Changes made**: Added modular `Energy Core` and `Jump Thrusters` attachments, West/East auxiliary breaker switches, Web Audio engine, `localStorage` save/load, Main/Pause/Controls/Settings/Credits/Collection/Choice/Ending menus, 5 story logs, *The Origin* mystery, 3 endings (`Restore`/`Destroy`/`Replace`), 3 side missions, 3 memory fragments, 6 achievements, and fixed `requestPointerLock()` rejection + starting camera roof occlusion.
+- **Tests performed**: Browser verification (`c6a37e88`) tested Main Menu, Controls, Settings, Credits, New Game, HUD state, and 3D render; final browser check (`30250aaa` / follow-up) verifying zero console errors and unobstructed starting camera view.
+- **Test results**: UI menus, `FUTURE` start, and 3D render passed in `c6a37e88`; `WrongDocumentError` and starting camera roof occlusion were identified and fixed. Full ES-module E2E script could not run in `webview_browser` (`PAGE_EVALUATE_UNSUPPORTED`).
+- **Remaining problems**: Full interactive playthrough of Levels 1–3, side missions, endings, and save/load in a standard desktop browser (Chrome/Edge) remains to be manually verified.
+- **Task requested**: Inspect the entire project and Git history and create `README.md`, `PROJECT_STATUS.md`, `AGENT_LOG.md`, `AGENT_INSTRUCTIONS.md`, `NEXT_TASKS.md`, and `CHANGELOG.md` without modifying gameplay code.
+- **Files inspected**: `git log`, `git status`, `index.html`, `style.css`, `game.js`, and all files under `js/`.
+- **Files created**: `README.md`, `PROJECT_STATUS.md`, `AGENT_LOG.md`, `AGENT_INSTRUCTIONS.md`, `NEXT_TASKS.md`, `CHANGELOG.md`.
+- **Changes made**: Documented project architecture, status, chronological log, agent rules, roadmap, and changelog.
+- **Tests performed**: Inspected Git history and file contents (`git log`, `git status`).
+- **Test results**: Documentation files created; no gameplay code modified.
+- **Remaining problems**: Live browser verification of all gameplay changes remains pending.
