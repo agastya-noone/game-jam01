@@ -327,7 +327,26 @@ function startGame() {
   const levelCompletePrompt = document.querySelector("#level-complete-prompt");
   function skipCurrentCinematic() {
     if (followCamera.cinematicTime <= 0) return false;
-    return followCamera.skipCinematic();
+    const skipped = followCamera.skipCinematic();
+    if (skipped && skipCinematicButton) skipCinematicButton.hidden = true;
+    return skipped;
+  }
+  function bindImmediateButton(button, action) {
+    button.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      button.classList.add("is-pressed");
+      action();
+    });
+    for (const eventName of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      button.addEventListener(eventName, () => button.classList.remove("is-pressed"));
+    }
+    // Keep keyboard activation accessible without handling the click synthesized
+    // after the pointerdown action above.
+    button.addEventListener("click", (event) => {
+      if (event.detail === 0) action();
+    });
   }
   function updateInputModeUI(mode) {
     const touch = mode === "touch";
@@ -359,8 +378,11 @@ function startGame() {
   }
   controls.onInputModeChange = updateInputModeUI;
   if (touchCapable) controls.setInputMode("touch");
-  skipIntroButton.addEventListener("click", () => dialogue.skipIntro());
-  skipCinematicButton.addEventListener("click", skipCurrentCinematic);
+  bindImmediateButton(skipIntroButton, () => {
+    skipCurrentCinematic();
+    dialogue.skipIntro();
+  });
+  bindImmediateButton(skipCinematicButton, skipCurrentCinematic);
   continueDialogueButton.addEventListener("click", () => dialogue.advanceDialogue());
   document.querySelector("#dialogue-panel").addEventListener("click", (event) => {
     if (event.target.closest("button")) return;
