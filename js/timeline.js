@@ -477,7 +477,7 @@ export class TimelineSystem {
         return;
       }
     }
-    this.showMessage("COMPARE · Approach a major landmark and press T to inspect its timeline history.", 3.2);
+    this.showMessage(this.controls.isTouchMode() ? "COMPARE · Approach a major landmark and tap TIME to inspect its timeline history." : "COMPARE · Approach a major landmark and press T to inspect its timeline history.", 3.2);
   }
 
   applyTimelineLook() {
@@ -646,31 +646,31 @@ export class TimelineSystem {
       const nextTimeline = this.timeline === TIMELINE_PAST
         ? TIMELINE_FUTURE
         : TIMELINE_PAST;
-      prompt = `F  ·  Shift to ${nextTimeline}`;
+      prompt = `${this.controls.getInputLabel("F", "TIME", "F")} · Shift to ${nextTimeline}`;
     } else if (nearTerminal) {
       prompt = this.worldState.foundScrewEvidence
         ? "Log: Two screws on coolant flange were never tightened"
-        : "E  ·  Inspect Maintenance Log Terminal";
+        : `${this.controls.getInputLabel("E", "USE", "E")} · Inspect Maintenance Log Terminal`;
     } else if (nearFactoryTerminal) {
       prompt = this.worldState.factoryDiscovered
         ? "Log: Caretaker forgot to plant the stabilizing seed"
-        : "E  ·  Inspect Factory Terminal";
+        : `${this.controls.getInputLabel("E", "USE", "E")} · Inspect Factory Terminal`;
     } else if (nearRailwayTerminal) {
       prompt = this.worldState.railwayDiscovered
         ? "Log: Switch warning never reached the railway engineer"
-        : "E  ·  Inspect Railway Signal Terminal";
+        : `${this.controls.getInputLabel("E", "USE", "E")} · Inspect Railway Signal Terminal`;
     } else if (nearSwitch) {
-      prompt = `E  ·  Flip ${nearSwitch.name}`;
+      prompt = `${this.controls.getInputLabel("E", "USE", "E")} · Flip ${nearSwitch.name}`;
     } else if (nearStoryLog) {
-      prompt = `E  ·  Read ${nearStoryLog.title}`;
+      prompt = `${this.controls.getInputLabel("E", "USE", "E")} · Read ${nearStoryLog.title}`;
     } else if (nearLostRobot) {
-      prompt = "E  ·  Inspect Damaged Unit B-07";
+      prompt = `${this.controls.getInputLabel("E", "USE", "E")} · Inspect Damaged Unit B-07`;
     } else if (nearCapsule) {
-      prompt = "E  ·  Open Hidden Message Capsule";
+      prompt = `${this.controls.getInputLabel("E", "USE", "E")} · Open Hidden Message Capsule`;
     } else if (nearMemory) {
-      prompt = `E  ·  Recover ${nearMemory.name}`;
+      prompt = `${this.controls.getInputLabel("E", "USE", "E")} · Recover ${nearMemory.name}`;
     } else if (nearSecret) {
-      prompt = `E  ·  Inspect ${nearSecret.name}`;
+      prompt = `${this.controls.getInputLabel("E", "USE", "E")} · Inspect ${nearSecret.name}`;
     } else if (nearRelay) {
       if (this.timeline === TIMELINE_PAST && !this.worldState.screwsTightened) {
         prompt = this.workerTightening
@@ -679,7 +679,7 @@ export class TimelineSystem {
       } else if (this.worldState.screwsTightened) {
         prompt = "Nuclear Coolant Junction operational";
       } else {
-        prompt = "E  ·  Inspect ruined Coolant Junction";
+        prompt = `${this.controls.getInputLabel("E", "USE", "E")} · Inspect ruined Coolant Junction`;
       }
     }
 

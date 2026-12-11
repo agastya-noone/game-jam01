@@ -304,13 +304,14 @@ export class Reconstruction {
     if (cache.stateKey !== stateKey) {
       if (available) {
         this.elements.requirement.textContent = available.requirement;
-        this.elements.prompt.textContent = available.prompt;
+        this.elements.prompt.textContent = available.prompt.replace("Press E", this.controls.getInputLabel(this.controls.bindings.interact, "INTERACT", this.controls.bindings.interact.toUpperCase()));
       } else {
         this.elements.requirement.textContent = `SALVAGE PARTS AVAILABLE  ·  ${this.salvageParts}`;
-        this.elements.prompt.textContent = "Press E to open Upgrade Station";
+        this.elements.prompt.textContent = `${this.controls.getInputLabel(this.controls.bindings.interact, "INTERACT", this.controls.bindings.interact.toUpperCase())} to open Upgrade Station`;
       }
       cache.stateKey = stateKey;
     }
+    if (available) this.elements.prompt.textContent = available.prompt.replace("Press E", this.controls.getInputLabel(this.controls.bindings.interact, "INTERACT", this.controls.bindings.interact.toUpperCase()));
 
     if (pressedThisFrame) {
       if (available) {

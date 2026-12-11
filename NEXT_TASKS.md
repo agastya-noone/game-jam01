@@ -7,6 +7,7 @@ Prioritized development roadmap for `RE:ASSEMBLE`.
 
 ## PRIORITY 1 — Verify Environment, Movement & Core Systems
 - [ ] Verify the new touch joystick, camera drag, action buttons, and map pinch/drag in a browser and on physical iOS/Android hardware.
+- [ ] Verify adaptive touch/keyboard prompts, dialogue taps, cinematic skip, level continuation, map open/close, and hybrid keyboard switching in a browser and on physical devices.
 - [ ] Regression check mobile dialogue, timeline switching, puzzles, upgrades, and save/load; tune compact landscape HUD from device results.
 - [ ] Run live browser verification of the connected Nuclear Disaster Site (`(-6.5, 91)` Coolant Junction beside `(0, 106)` Nuclear Power Plant).
 - [ ] Verify the Coolant Junction is visually and physically connected to the reactor with pipes, leaks, puddles, and steam.

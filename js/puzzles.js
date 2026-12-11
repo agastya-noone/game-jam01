@@ -80,7 +80,7 @@ export class PuzzleSystem {
       return;
     }
 
-    const nextHint = nearby ? `E  ·  ${nearby.prompt}` : "";
+    const nextHint = nearby ? `${this.controls.getInputLabel("E", "USE", "E")} · ${nearby.prompt}` : "";
     if (nextHint) {
       if (!this.elements.hint.textContent || this.elements.hint.textContent === this.lastHint) {
         this.elements.hint.textContent = nextHint;

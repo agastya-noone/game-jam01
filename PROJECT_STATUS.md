@@ -55,7 +55,7 @@ Last inspected: 2026-12-11 (commit `95666b3` + current working tree changes in `
 
 ## IN PROGRESS
 
-- **Mobile touch adaptation (implemented, runtime unverified)**: Added touch movement/look/action layer, adaptive viewport/HUD, mobile map gestures, and renderer quality scaling. Desktop keyboard/mouse remains wired to existing controls. Browser verification could not load the local server in the current environment; real hardware testing remains required.
+- **Mobile touch adaptation and adaptive prompts (implemented in code, runtime unverified)**: Added touch movement/look/action layer, adaptive viewport/HUD, mobile map gestures, renderer quality scaling, centralized active-input detection, mode-aware instructions, and tap controls for dialogue, intro/cinematic skip, and level-complete continuation. Keyboard support remains wired for desktop and hybrid devices. Local browser verification could not reach the server in this environment; real hardware testing remains required.
 
 - **Live Browser Verification & Tuning**:
   - End-to-end browser verification of the redesigned Nuclear Disaster Site, road traversal, collision boundaries, Mission 1 Two-Screw flow, NPC dialogue, and FPS measurement.

@@ -2,6 +2,14 @@
 
 Chronological record of development work on `RE:ASSEMBLE` (`GAME-JAM-95666b3`).
 
+## 2026-12-12 — Adaptive Keyboard and Touch Instructions
+- **Task requested**: Audit all keyboard-specific gameplay instructions and adapt prompts and controls to the active input device while preserving desktop and hybrid support.
+- **Files modified**: `game.js`, `index.html`, `style.css`, `js/controls.js`, `js/dialogue.js`, `js/interactions.js`, `js/navigation.js`, `js/puzzles.js`, `js/reconstruction.js`, `js/timeline.js`, `js/abilities.js`, `README.md`, `PROJECT_STATUS.md`, `NEXT_TASKS.md`, `CHANGELOG.md`.
+- **Changes made**: Added centralized input-mode tracking; touch-aware interaction, puzzle, timeline, ability, salvage, upgrade, dialogue, intro, cinematic, and level-completion guidance; tap-to-advance dialogue and visible Continue/Skip controls; controls guide updates, responsive touch targets, and a separate cinematic skip button. Existing local edits to `index.html` and `js/controls.js` were retained and extended.
+- **Tests performed**: `node --check` on modified JavaScript modules; `git diff --check`; searched `index.html` and `js/` for remaining keyboard-specific prompts. Tried serving and opening the game at `http://localhost:8000/`.
+- **Test results**: Syntax and whitespace checks pass. Browser could not reach the local development server (`ERR_CONNECTION_TIMED_OUT`), so gameplay flows, console, desktop regression, hybrid device and physical-device tests remain unverified.
+- **Remaining problems**: Run mobile/touch and desktop keyboard playthroughs once the local browser server is reachable; explicitly verify dialogue, intro/cinematic skip, salvage/interact, timeline/map, and level-completion flow.
+
 ---
 
 ## Historical Git Commits (Inspected via `git log`)
