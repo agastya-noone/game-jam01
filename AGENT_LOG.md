@@ -10,6 +10,14 @@ Chronological record of development work on `RE:ASSEMBLE` (`GAME-JAM-95666b3`).
 - **2026-12-11 — `e6ce71d` (`corrected movement errors`)**: Movement fixes on initial codebase.
 - **2026-12-11 — `95666b3` (`Time Travel`)**: Added `js/timeline.js`, Chrono Anchor, Power Relay, Power Grid, Future Machine, and Powered Relay Actuator (`futureSalvage`).
 
+## 2026-12-12 — Mobile Touch Adaptation
+- **Task requested**: Add mobile play controls and responsive presentation while preserving existing desktop controls and game systems.
+- **Files inspected**: Project instructions/status/roadmap and the game entrypoint, HTML/CSS, controls, camera, abilities, timeline, map, dialogue, puzzles, interactions, save, settings, world, and reconstruction modules.
+- **Files modified**: `index.html`, `style.css`, `game.js`, `js/controls.js`, `js/timeline.js`, `js/worldmap.js`, `README.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `NEXT_TASKS.md`.
+- **Changes made**: Coarse-pointer touch UI with joystick, touch camera drag, jump/interact/sprint, contextual ability buttons, map/pause actions; map pointer pan and pinch zoom; viewport/safe-area layouts; device-aware pixel ratio and quality shadow behavior.
+- **Checks performed**: `node --check` on edited gameplay modules, UTF-8 Python HTML parser, and `git diff --check` passed. Browser attempted at `http://localhost:8000/`; the in-app browser timed out even when the server was started with escalation.
+- **Remaining verification**: No live browser session or physical mobile device verification. Exercise touch controls, UI, save/load, timeline, puzzle and mission flows, console, and desktop regression before calling mobile support verified.
+
 ---
 
 ## 2026-12-11 — Collision System Implementation

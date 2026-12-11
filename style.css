@@ -9,6 +9,7 @@ body,
   height: 100%;
   margin: 0;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
@@ -16,6 +17,10 @@ body {
   color: #e8e5d9;
   font-family: "Segoe UI", Arial, sans-serif;
 }
+
+body { min-height: 100dvh; }
+#game { height: 100vh; height: 100dvh; position: relative; }
+canvas { touch-action: none; }
 
 canvas {
   display: block;
@@ -944,4 +949,41 @@ h1 {
   .controls span {
     gap: 3px;
   }
+}
+
+/* Touch-first controls and safe-area layouts */
+.touch-controls { position: fixed; inset: 0; z-index: 4; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); touch-action: none; user-select: none; -webkit-user-select: none; }
+.touch-look-area { position: absolute; inset: 12% 28% 22% 34%; pointer-events: auto; touch-action: none; }
+.touch-stick { position: absolute; left: max(20px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); width: 128px; height: 128px; pointer-events: auto; touch-action: none; display: grid; place-items: center; }
+.touch-stick-ring { position: absolute; inset: 4px; border: 1px solid rgba(135,233,223,.58); border-radius: 50%; background: radial-gradient(circle,rgba(36,76,74,.22),rgba(10,20,22,.55)); box-shadow: 0 0 22px rgba(87,220,209,.14),inset 0 0 18px rgba(87,220,209,.12); }
+.touch-stick-knob { position: relative; width: 54px; height: 54px; border: 1px solid rgba(173,255,246,.85); border-radius: 50%; background: rgba(74,164,155,.48); box-shadow: 0 3px 14px #071112; }
+.touch-actions { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); width: min(244px, 48vw); display: grid; grid-template-columns: repeat(3, 64px); justify-content: end; gap: 8px; pointer-events: auto; }
+.touch-btn { width: 64px; height: 64px; padding: 5px 2px; border: 1px solid rgba(135,233,223,.55); border-radius: 18px; color: #e8f6ef; background: linear-gradient(145deg,rgba(24,53,53,.94),rgba(12,24,27,.94)); box-shadow: 0 4px 14px rgba(0,0,0,.4); font-size: 22px; line-height: 1; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.touch-btn small { display: block; margin-top: 5px; color: #9ce9df; font-size: 8px; font-weight: 700; letter-spacing: .08em; }
+.touch-btn.is-pressed { transform: scale(.92); background: #27756f; border-color: #c1fff5; }
+.touch-map,.touch-pause { width: 54px; height: 48px; border-radius: 14px; font-size: 16px; }
+.touch-controls[hidden] { display: none !important; }
+
+@media (pointer: coarse) {
+  .hud { padding-top: env(safe-area-inset-top); }
+  .objective-panel { top: calc(58px + env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); width: min(230px, 48vw); }
+  .title-mark { top: calc(14px + env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); font-size: 12px; }
+  .timeline-badge { top: calc(12px + env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); left: auto; padding: 6px 9px; font-size: 10px; }
+  .inventory-panel { top: calc(56px + env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: min(175px, 40vw); padding: 8px; }
+  .salvage-panel { left: 50%; bottom: calc(164px + env(safe-area-inset-bottom)); width: min(440px, calc(100vw - 28px)); transform: translateX(-50%); }
+  .menu-overlay,.map-overlay { padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+  .menu-card { max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: auto; padding: 22px 18px; }
+  .map-shell { height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .world-map-canvas { touch-action: none; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .touch-stick { width: 100px; height: 100px; bottom: max(10px, env(safe-area-inset-bottom)); }
+  .touch-stick-knob { width: 46px; height: 46px; }
+  .touch-actions { grid-template-columns: repeat(4, 54px); width: auto; gap: 5px; bottom: max(8px, env(safe-area-inset-bottom)); }
+  .touch-btn { width: 54px; height: 52px; border-radius: 14px; }
+  .touch-btn small { margin-top: 3px; font-size: 7px; }
+  .inventory-panel { display: none; }
+  .objective-panel { top: calc(42px + env(safe-area-inset-top)); padding: 7px 9px; }
+  .salvage-panel { bottom: calc(72px + env(safe-area-inset-bottom)); }
 }

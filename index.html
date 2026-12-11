@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#11191b">
     <title>RE:ASSEMBLE</title>
     <link rel="stylesheet" href="./style.css">
@@ -133,6 +133,7 @@
             <div class="setting-row"><span>Shift Timeline (Chrono Anchor)</span><kbd>F</kbd></div>
             <div class="setting-row"><span>Skip Intro / Close Panel</span><kbd>Enter / X</kbd></div>
             <div class="setting-row"><span>Pause Menu</span><kbd>Esc</kbd></div>
+            <div class="setting-row"><span>Touch devices</span><kbd>Joystick · drag to look · action buttons</kbd></div>
           </div>
           <div class="menu-actions">
             <button id="btn-controls-back" class="menu-btn menu-btn-primary" type="button">Back</button>
@@ -403,6 +404,26 @@
         </section>
         <div class="reticle" aria-hidden="true"></div>
       </section>
+
+      <nav id="touch-controls" class="touch-controls" aria-label="Touch gameplay controls" hidden>
+        <div id="touch-look-area" class="touch-look-area" aria-hidden="true"></div>
+        <div id="touch-stick" class="touch-stick" role="application" aria-label="Movement joystick">
+          <span class="touch-stick-ring"></span><span id="touch-stick-knob" class="touch-stick-knob"></span>
+        </div>
+        <div class="touch-actions">
+          <button class="touch-btn touch-map" type="button" data-action="map" aria-label="World map">⌖<small>MAP</small></button>
+          <button class="touch-btn" type="button" data-action="interact" aria-label="Interact">◎<small>USE</small></button>
+          <button class="touch-btn" type="button" data-action="jump" aria-label="Jump">↟<small>JUMP</small></button>
+          <button class="touch-btn" type="button" data-action="sprint" aria-label="Sprint">»<small>RUN</small></button>
+          <button class="touch-btn" type="button" data-action="magnetic" aria-label="Magnetic grip">⟲<small>MAG</small></button>
+          <button class="touch-btn" type="button" data-action="scan" aria-label="Scanner pulse" hidden>◉<small>SCAN</small></button>
+          <button class="touch-btn" type="button" data-action="chrono" aria-label="Chrono sense" hidden>⌁<small>CHRONO</small></button>
+          <button class="touch-btn" type="button" data-action="timeline" aria-label="Switch timeline">◷<small>TIME</small></button>
+          <button class="touch-btn" type="button" data-action="repair" aria-label="Repair tool">⌁<small>REPAIR</small></button>
+          <button class="touch-btn" type="button" data-action="energy" aria-label="Energy pulse">✦<small>PULSE</small></button>
+          <button class="touch-btn touch-pause" type="button" data-action="pause" aria-label="Pause">Ⅱ<small>PAUSE</small></button>
+        </div>
+      </nav>
 
       <div id="timeline-flash" class="timeline-flash" aria-hidden="true"></div>
       <p id="error-message" class="error-message" role="alert" hidden></p>

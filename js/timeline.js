@@ -283,6 +283,8 @@ export class TimelineSystem {
     this.updateMessages(deltaTime);
   }
 
+  requestSwitch() { this.controls.timelineSwitchRequested = true; }
+
   switchTimeline() {
     this.timeline = this.timeline === TIMELINE_PAST
       ? TIMELINE_FUTURE

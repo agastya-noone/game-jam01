@@ -45,8 +45,9 @@ function startGame() {
     300
   );
 
+  const touchCapable = window.matchMedia?.("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, touchCapable ? 1.5 : 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -313,6 +314,25 @@ function startGame() {
     requestLock();
   };
 
+  const touchControls = document.querySelector("#touch-controls");
+  const touchScan = touchControls.querySelector('[data-action="scan"]');
+  const touchChrono = touchControls.querySelector('[data-action="chrono"]');
+  const touchMagnetic = touchControls.querySelector('[data-action="magnetic"]');
+  const touchEnergy = touchControls.querySelector('[data-action="energy"]');
+  touchControls.hidden = !touchCapable;
+  controls.attachTouchControls(touchControls, followCamera, abilities, timeline, () => {
+    if (!gameStarted || isPaused) return;
+    isPaused = true;
+    worldMap.open();
+  }, () => {
+    if (!gameStarted) return;
+    if (worldMap.isOpen) { worldMap.onRequestClose(); return; }
+    if (isPaused) return;
+    isPaused = true;
+    pauseMenu.hidden = false;
+    document.exitPointerLock?.();
+  });
+
   window.addEventListener("keydown", (event) => {
     if (!gameStarted || pendingRebindAction) return;
     const key = event.key.toLowerCase();
@@ -440,6 +460,7 @@ function startGame() {
     settingsPanel.hidden = true;
     creditsPanel.hidden = true;
     requestLock();
+    touchControls.hidden = !touchCapable;
   }
 
   btnContinue.addEventListener("click", () => beginPlay(true));
@@ -688,9 +709,10 @@ function startGame() {
     sound.setVolume("sfx", s.sfx);
     sound.setMuted(s.muted);
 
-    const ratio = s.quality === "low" ? 1 : s.quality === "medium" ? 1.5 : Math.min(window.devicePixelRatio, 2);
+    const ratio = s.quality === "low" ? 1 : s.quality === "medium" ? 1.25 : Math.min(window.devicePixelRatio, touchCapable ? 1.5 : 2);
     renderer.setPixelRatio(ratio);
     world.lighting.sun.castShadow = s.quality !== "low";
+    renderer.shadowMap.enabled = s.quality !== "low";
 
     document.body.classList.toggle("text-large", s.textSize === "large");
     document.body.classList.toggle("text-xlarge", s.textSize === "xlarge");
@@ -819,10 +841,14 @@ function startGame() {
   let previousTime = 0;
 
   function resize() {
-    camera.aspect = window.innerWidth / window.innerHeight;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height);
+    const quality = settingsStore.data.quality;
+    renderer.setPixelRatio(quality === "low" ? 1 : quality === "medium" ? 1.25 : Math.min(window.devicePixelRatio, touchCapable ? 1.5 : 2));
+    if (worldMap?.isOpen) worldMap.render();
   }
   window.addEventListener("resize", resize);
 
@@ -848,7 +874,7 @@ function startGame() {
       moveDirection.normalize();
     }
 
-    const speed = 5.2 + (reconstruction.levels?.movement || 0) * 0.9;
+    const speed = (5.2 + (reconstruction.levels?.movement || 0) * 0.9) * (controls.sprintHeld ? 1.55 : 1);
     const currentJumpSpeed = jumpSpeed + (reconstruction.levels?.movement || 0) * 1.1;
     const acceleration = moveDirection.lengthSq() > 0
       ? 13 + (reconstruction.levels?.movement || 0) * 2.5
@@ -890,6 +916,10 @@ function startGame() {
     interactions.update(deltaTime);
     reconstruction.update();
     abilities.update(deltaTime);
+    touchScan.hidden = (reconstruction.levels?.scanning || 0) < 1;
+    touchChrono.hidden = (reconstruction.levels?.chrono || 0) < 1;
+    touchMagnetic.hidden = !reconstruction.isEquipped;
+    touchEnergy.hidden = (reconstruction.levels?.engineering || 0) < 1;
     navigation.update(deltaTime);
     worldMap?.updateClosedHud();
     sound.update(deltaTime, isMoving, onGround, world.worldState, robot.group.position);
