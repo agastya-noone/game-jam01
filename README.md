@@ -70,6 +70,8 @@ python -m http.server 8000
 
 Then open `http://localhost:8000/` in a modern browser.
 
+For the browser smoke checks, open `http://localhost:8000/tests/qa_smoke.html`.
+
 ## Current Playable Areas & Levels
 
 1. **Level 1 — Demolished Nuclear Power Plant & Coolant Junction** (`z = 86..116`): Includes the Two Screws prevention mission, Maintenance Log Terminal, Maintenance Worker M-04, and Powered Relay Actuator unlock.
@@ -78,8 +80,9 @@ Then open `http://localhost:8000/` in a modern browser.
 
 ## Current Known Issues
 
-- **Live browser verification pending**: Recent edits (collision, navigation, performance, story/dialogue, Two Screws mission, and the redesigned Nuclear Plant/Factory/Railway world) have not yet been verified in a completed live browser test session.
-- **Levels 2 & 3 story missions pending**: The Factory and Railway landmarks and base salvageables exist, but their Past-prevention → Future-transformation sequences are not yet implemented.
+- **Partial save compatibility**: Older and partial save objects are now normalized for collection arrays.
+- **Live QA complete for desktop and emulated touch paths**: Mission 1, Mission 2, Mission 3, all three endings, pause/resume, save/load, and collision were exercised. Physical hardware remains pending.
+- **Levels 2 & 3 gameplay sequences**: Factory and railway Past prevention and Future restoration were live-verified through G-12 and E-09.
 - **No audio**: Sound effects and ambient audio are not implemented yet.
 
 ## Development & AI Agent Documentation

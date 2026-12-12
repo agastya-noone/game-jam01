@@ -55,6 +55,9 @@ Last inspected: 2026-12-11 (commit `95666b3` + current working tree changes in `
 
 ## IN PROGRESS
 
+- **Mission 2 and 3 end-to-end QA**: Mission 2 G-12 dialogue, seed prevention, Future factory transformation, and Level 3 activation passed live. Mission 3 terminal evidence, E-09 Past dialogue, warning prevention, Future railway restoration, and ending availability passed live. Restore, Destroy, and Replace were all exercised.
+- **Automated smoke coverage**: `tests/qa_smoke.html` passed required UI-ID and collision checks in the live browser.
+- **Complete gameplay QA**: Mission 1 was completed live through Past repair and Future actuator collection. Mission 2 G-12 prevention and Mission 3 E-09 prevention were completed live. Restore, Destroy, and Replace were exercised. Partial saves, collision resolution, touch skip/joystick/map/pause/resume, and pause/resume emulation passed. Physical mobile hardware remains unverified.
 - **Input and interaction audit (desktop/runtime verified; native mobile touch pending)**: Fixed the frame-stopping missing Chrono Anchor light, pointer-lock-dependent intro startup, pointer hit testing, touch hold-key state, focus/cancellation cleanup, stale map gestures, gameplay beneath UI/modals, hybrid upgrade-button replacement, and quick key/touch-key presses missed between animation frames. Live desktop browser checks passed for Controls, Settings, New Game, X skip, M map open/close, W hold, and console error state. A touch-style skip pointer dispatch passed in a 390px viewport; native touchscreen and physical-device verification remain pending.
 
 - **Live Browser Verification & Tuning**:

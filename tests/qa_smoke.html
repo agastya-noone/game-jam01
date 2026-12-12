@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>RE:ASSEMBLE QA Smoke Tests</title>
+  </head>
+  <body>
+    <h1>QA Smoke Tests</h1>
+    <pre id="results">Running...</pre>
+    <script type="module">
+      const requiredIds = [
+        "main-menu", "btn-new-game", "btn-continue", "btn-controls", "btn-settings", "btn-credits",
+        "pause-menu", "btn-resume", "btn-save", "btn-pause-controls", "btn-pause-settings",
+        "settings-panel", "credits-panel", "controls-panel", "collection-panel", "upgrade-modal",
+        "ending-panel", "world-map-overlay", "world-map-canvas", "touch-controls", "touch-stick",
+        "touch-look-area", "btn-skip-intro", "btn-skip-cinematic", "btn-dialogue-continue",
+        "dialogue-panel", "level-complete-panel", "btn-level-continue", "input-debug"
+      ];
+
+      const results = [];
+      function test(name, condition, detail = "") {
+        results.push(`${condition ? "PASS" : "FAIL"} ${name}${detail ? ` - ${detail}` : ""}`);
+      }
+
+      try {
+        const response = await fetch("../index.html");
+        const html = await response.text();
+        const parser = new DOMParser();
+        const gameDocument = parser.parseFromString(html, "text/html");
+        test("Required HTML IDs exist",
+          requiredIds.every((id) => Boolean(gameDocument.querySelector(`#${id}`))),
+          `${requiredIds.filter((id) => !gameDocument.querySelector(`#${id}`)).join(", ")}`);
+      } catch (error) {
+        test("Required HTML IDs load", false, error.message);
+      }
+
+      try {
+        const { resolveCollisions } = await import("../js/collision.js");
+        const box = { type: "box", minX: -5, maxX: 5, minZ: -5, maxZ: 5 };
+        const inside = { x: 0, z: 0 };
+        resolveCollisions(inside, [box], 0.55);
+        test("Collision pushes center out of box", Math.abs(inside.x) >= 5.55 - 0.001,
+          `resolved to (${inside.x}, ${inside.z})`);
+
+        const outside = { x: 5.2, z: 0 };
+        resolveCollisions(outside, [box], 0.55);
+        test("Collision maintains robot radius at edge", outside.x >= 5.55 - 0.001,
+          `resolved to (${outside.x}, ${outside.z})`);
+      } catch (error) {
+        test("Collision module loads", false, error.message);
+      }
+
+      document.querySelector("#results").textContent = results.join("\n");
+    </script>
+  </body>
+</html>

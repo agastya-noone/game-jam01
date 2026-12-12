@@ -17,6 +17,9 @@ All notable changes to `RE:ASSEMBLE` (`GAME-JAM-95666b3`) are documented in this
 - `BUG_REPORT.md` & `PHASE_18_ROADMAP.md`.
 
 ### Fixed
+- **Mission progression QA**: Natural Mission 2 G-12 and Mission 3 E-09 routes, Past/Future transitions, Level 2/3 completion, and all three ending choices were verified in the live browser.
+- **Browser smoke coverage**: Added `tests/qa_smoke.html` for repeatable required-control-ID and collision checks.
+- **Complete QA pass**: Hardened save loading against missing persisted arrays, verified Mission 1 live from discovery through actuator collection, verified factory activation and ending entry, and confirmed touch pause/resume, joystick movement, and collision behavior in browser emulation.
 - **Player speed**: Increased base walking speed from 5.2 to 13.0 (2.5x). Movement upgrade scaling was also adjusted proportionally from 0.9 to 2.25 per upgrade level.
 - **Input-state blocking and touch hold keys**: Gameplay movement/look/action requests are now cleared beneath dialogue, intro/cinematics, level completion, maps, menus, choices, endings, and upgrade panels. Touch hold keys share the existing held-key state, and coarse-pointer menu/map targets use larger touch sizes.
 - **Full input audit**: Added the missing Chrono Anchor point light expected by `TimelineSystem.update()` and guarded its intensity update; the exception had stopped the remainder of gameplay updates every frame. Touch start no longer depends on pointer lock, hybrid mouse use switches the input mode correctly, interrupted keys/pointers are cleared, map gesture state resets on close, and choice/ending screens pause gameplay input.

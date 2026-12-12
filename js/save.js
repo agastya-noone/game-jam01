@@ -64,17 +64,19 @@ export function loadGameState({ world, robot, inventory, reconstruction, timelin
     }
 
     Object.assign(world.worldState, data.worldState);
-    if (!Array.isArray(world.worldState.timelineEvents)) {
-      world.worldState.timelineEvents = [];
-    }
-    if (!Array.isArray(world.worldState.solvedPuzzleIds)) {
-      world.worldState.solvedPuzzleIds = [];
-    }
-    if (!Array.isArray(world.worldState.talkedNpcIds)) {
-      world.worldState.talkedNpcIds = [];
-    }
-    if (!Array.isArray(world.worldState.discoveredSecretIds)) {
-      world.worldState.discoveredSecretIds = [];
+    const arrayFields = [
+      "timelineEvents",
+      "solvedPuzzleIds",
+      "talkedNpcIds",
+      "discoveredSecretIds",
+      "discoveredLogIds",
+      "memoryIds",
+      "achievements"
+    ];
+    for (const field of arrayFields) {
+      if (!Array.isArray(world.worldState[field])) {
+        world.worldState[field] = [];
+      }
     }
 
     const secretIds = new Set(world.worldState.discoveredSecretIds);

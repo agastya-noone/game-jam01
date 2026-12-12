@@ -3,6 +3,9 @@
 Chronological record of development work on `RE:ASSEMBLE` (`GAME-JAM-95666b3`).
 
 ## 2026-12-12 — Full Desktop and Mobile Input Audit
+- **Mission 2/3 end-to-end QA**: Live-tested G-12 seed prevention and factory transformation, E-09 railway warning prevention and Future restoration, Level 2→3 progression, ending-panel availability, and Restore/Destroy/Replace choices. No mission-state bypass was used for the natural factory and railway routes.
+- **Complete gameplay QA**: Completed live browser walkthrough of Mission 1 from relay discovery through worker repair and actuator collection. Verified Level 2 factory activation and terminal interaction, crafted-save Level 3 ending entry, Restore ending and Continue Exploring, partial-save loading, collision resolution, touch skip/joystick/map/pause/resume, and zero captured runtime errors. Added `GAME_QA_REPORT.md` and documented remaining physical-device and natural Level 2/3 route verification.
+- **Smoke test**: Added `tests/qa_smoke.html`; live browser run passed required HTML IDs and both collision cases.
 - **Player speed increase**: Changed the base walking speed in `game.js` from 5.2 to 13.0, a 2.5x increase. Movement upgrade scaling changed proportionally from 0.9 to 2.25 per level.
 - **Follow-up verification and repair**: Live browser testing passed the Main Menu Controls/Settings/Back flows, New Game, X skip, M map open/close, and a W hold with no captured runtime error. A 390×844 touch-style pointer dispatch changed input mode to touch and activated SKIP INTRO. Native touch emulation and physical devices were unavailable in the browser context. Added an explicit UI-state blocker for intro/cinematic/dialogue/map/modals/menus, touch hold-key state correction, and larger coarse-pointer menu/map targets.
 - **Task requested**: Audit all existing input, buttons, overlays, state gates, keyboard/mouse/touch paths; repair underlying issues; add opt-in debugging and a test report.
