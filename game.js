@@ -22,9 +22,17 @@ const gameElement = document.querySelector("#game");
 const messageElement = document.querySelector("#game-message");
 const hintElement = document.querySelector("#interaction-hint");
 const errorElement = document.querySelector("#error-message");
+const inputDebugPanel = document.querySelector("#input-debug");
+let inputDebugEnabled = new URLSearchParams(window.location.search).get("inputDebug") === "1";
+let inputDebugError = "None";
 
 function showStartupError(error) {
   console.error(error);
+  inputDebugError = error?.stack || error?.message || String(error);
+  if (inputDebugPanel && inputDebugEnabled) {
+    inputDebugPanel.hidden = false;
+    inputDebugPanel.textContent = `Startup failed\n${inputDebugError}`;
+  }
   errorElement.hidden = false;
   errorElement.textContent =
     "The game could not start. Check your internet connection and browser console.";
@@ -75,6 +83,17 @@ function startGame() {
   let dialogue = null;
   let worldMap = null;
   let introStarted = false;
+
+  function startIntroCinematic() {
+    if (introStarted) return;
+    introStarted = true;
+    dialogue?.startIntro();
+    followCamera.startCinematic(
+      robot.group.position,
+      new THREE.Vector3(4.5, 4.2, -9.5),
+      1.8
+    );
+  }
 
   const mainMenu = document.querySelector("#main-menu");
   const pauseMenu = document.querySelector("#pause-menu");
@@ -158,15 +177,12 @@ function startGame() {
       collectionPanel.hidden = true;
       upgradeModal.hidden = true;
       endingPanel.hidden = true;
-      if (!introStarted) {
-        introStarted = true;
-        dialogue?.startIntro();
-        followCamera.startCinematic(
-          robot.group.position,
-          new THREE.Vector3(4.5, 4.2, -9.5),
-          1.8
-        );
-      }
+      startIntroCinematic();
+    } else if (controls.isTouchMode()) {
+      // A hybrid device can drop pointer lock as the player starts using touch.
+      // Treat that as an input-mode change, not as a request to pause gameplay.
+      isPaused = false;
+      pauseMenu.hidden = true;
     } else if (
       gameStarted &&
       (!worldMap || !worldMap.isOpen) &&
@@ -327,26 +343,54 @@ function startGame() {
   const levelCompletePrompt = document.querySelector("#level-complete-prompt");
   function skipCurrentCinematic() {
     if (followCamera.cinematicTime <= 0) return false;
-    const skipped = followCamera.skipCinematic();
-    if (skipped && skipCinematicButton) skipCinematicButton.hidden = true;
-    return skipped;
+    return followCamera.skipCinematic();
   }
   function bindImmediateButton(button, action) {
+    if (!button) return;
     button.addEventListener("pointerdown", (event) => {
       if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
       event.preventDefault();
       event.stopPropagation();
+      try { button.setPointerCapture(event.pointerId); } catch { /* The pointer may have been canceled. */ }
+      button.dataset.activePointer = String(event.pointerId);
       button.classList.add("is-pressed");
+      controls.lastInputAction = `Button ${button.id} pointerdown`;
       action();
     });
     for (const eventName of ["pointerup", "pointercancel", "lostpointercapture"]) {
-      button.addEventListener(eventName, () => button.classList.remove("is-pressed"));
+      button.addEventListener(eventName, (event) => {
+        if (button.dataset.activePointer !== String(event.pointerId)) return;
+        button.classList.remove("is-pressed");
+        delete button.dataset.activePointer;
+      });
     }
     // Keep keyboard activation accessible without handling the click synthesized
     // after the pointerdown action above.
     button.addEventListener("click", (event) => {
-      if (event.detail === 0) action();
+      if (event.detail === 0) {
+        controls.lastInputAction = `Button ${button.id} keyboard activation`;
+        action();
+      }
     });
+  }
+  function isGameplayInputBlocked() {
+    return isPaused ||
+      worldMap.isOpen ||
+      Boolean(dialogue?.activeNpc) ||
+      Boolean(dialogue?.introIndex >= 0) ||
+      followCamera.cinematicTime > 0 ||
+      timeline.levelCompleteTime > 0 ||
+      !choicePanel.hidden ||
+      !endingPanel.hidden ||
+      !upgradeModal.hidden ||
+      !settingsPanel.hidden ||
+      !creditsPanel.hidden ||
+      !controlsPanel.hidden ||
+      !collectionPanel.hidden;
+  }
+  function updateTouchControlVisibility() {
+    if (!touchControls) return;
+    touchControls.hidden = !touchCapable || !gameStarted || isGameplayInputBlocked();
   }
   function updateInputModeUI(mode) {
     const touch = mode === "touch";
@@ -374,7 +418,64 @@ function startGame() {
     if (magneticHint) magneticHint.textContent = touch ? "MAG" : "Q";
     const bindStatus = document.querySelector("#bind-status");
     if (bindStatus) bindStatus.textContent = touch ? "Keyboard binding: choose a key on your keyboard." : "Press a key to bind...";
-    if (upgradeModal && !upgradeModal.hidden) renderUpgradeModal();
+    upgradeCategoriesList.querySelectorAll("[data-desktop-description]").forEach((description) => {
+      description.textContent = touch
+        ? description.dataset.touchDescription
+        : description.dataset.desktopDescription;
+    });
+  }
+  const debugScreenElements = [
+    mainMenu, pauseMenu, settingsPanel, creditsPanel, controlsPanel, choicePanel,
+    collectionPanel, upgradeModal, endingPanel, worldMap.elements.overlay
+  ];
+  let inputDebugRefreshTimer = 0;
+  let inputDebugListenersAttached = false;
+  function enableInputDebugListeners() {
+    if (inputDebugListenersAttached) return;
+    inputDebugListenersAttached = true;
+    document.addEventListener("click", (event) => {
+      const target = event.target.closest?.("button, input, select, [role='button']") || event.target;
+      const targetName = target.id ? `#${target.id}` : target.tagName?.toLowerCase() || "unknown target";
+      queueMicrotask(() => { controls.lastInputAction = `Click delivered: ${targetName}`; });
+    }, true);
+    window.addEventListener("error", (event) => {
+      inputDebugError = event.message || "Unspecified JavaScript error";
+    });
+    window.addEventListener("unhandledrejection", (event) => {
+      inputDebugError = `Unhandled rejection: ${String(event.reason)}`;
+    });
+  }
+  function setInputDebugEnabled(enabled) {
+    inputDebugEnabled = enabled;
+    if (inputDebugPanel) inputDebugPanel.hidden = !enabled;
+    if (enabled) enableInputDebugListeners();
+    inputDebugRefreshTimer = 1;
+  }
+  window.addEventListener("keydown", (event) => {
+    if (event.code !== "F3" || controls.isEditableTarget(event.target)) return;
+    event.preventDefault();
+    setInputDebugEnabled(!inputDebugEnabled);
+    controls.lastInputAction = `Input debug ${inputDebugEnabled ? "enabled" : "disabled"}`;
+  });
+  setInputDebugEnabled(inputDebugEnabled);
+  function refreshInputDebug(deltaTime) {
+    if (!inputDebugEnabled || !inputDebugPanel) return;
+    inputDebugRefreshTimer += deltaTime;
+    if (inputDebugRefreshTimer < 0.2) return;
+    inputDebugRefreshTimer = 0;
+    const visibleScreen = debugScreenElements.find((element) => !element.hidden);
+    const screenName = visibleScreen?.id || (isPaused ? "paused (no panel)" : gameStarted ? "gameplay" : "startup");
+    const editableFocused = controls.isEditableTarget(document.activeElement);
+    inputDebugPanel.textContent = [
+      `Game: ${gameStarted ? (isPaused ? "paused" : "running") : "menu"} · screen: ${screenName}`,
+      `Input mode: ${controls.inputMode} · keyboard: ${editableFocused ? "focused on editor" : "enabled"}`,
+      `Pointer: ${window.PointerEvent ? "enabled" : "unavailable"} · touch controls: ${touchCapable ? "available" : "not detected"}`,
+      `Cinematic: ${followCamera.cinematicTime > 0 ? "active" : "idle"} · dialogue: ${dialogue.activeNpc ? "active" : "idle"} · map: ${worldMap.isOpen ? "open" : "closed"}`,
+      `World refs: anchor light ${world.chronoAnchor.light ? "ready" : "missing"}`,
+      `Last input: ${controls.lastInputAction}`,
+      `Last captured error: ${inputDebugError}`,
+      "F3 toggles this panel · add ?inputDebug=1 to the URL to start with it enabled"
+    ].join("\n");
   }
   controls.onInputModeChange = updateInputModeUI;
   if (touchCapable) controls.setInputMode("touch");
@@ -440,6 +541,7 @@ function startGame() {
   timeline.sound = sound;
   timeline.camera = followCamera;
   timeline.reconstruction = reconstruction;
+  timeline.onPause = () => { isPaused = true; };
   interactions.sound = sound;
   interactions.reconstruction = reconstruction;
   const puzzleSystem = new PuzzleSystem(
@@ -469,9 +571,12 @@ function startGame() {
         const desc = document.createElement("div");
         desc.style.fontSize = "11px";
         desc.style.opacity = "0.78";
-        desc.textContent = controls.isTouchMode()
-          ? cat.desc.replace("(Q)", "(MAG button)").replace("Scanner Pulse (1)", "Scanner Pulse (SCAN button)").replace("Chrono Sense (2)", "Chrono Sense (CHRONO button)")
-          : cat.desc;
+        desc.dataset.desktopDescription = cat.desc;
+        desc.dataset.touchDescription = cat.desc
+          .replace("(Q)", "(MAG button)")
+          .replace("Scanner Pulse (1)", "Scanner Pulse (SCAN button)")
+          .replace("Chrono Sense (2)", "Chrono Sense (CHRONO button)");
+        desc.textContent = controls.isTouchMode() ? desc.dataset.touchDescription : desc.dataset.desktopDescription;
         info.append(title, desc);
 
         const btn = document.createElement("button");
@@ -511,6 +616,7 @@ function startGame() {
   });
 
   function requestLock() {
+    if (controls.isTouchMode()) return;
     try {
       const promise = renderer.domElement.requestPointerLock?.();
       if (promise && typeof promise.catch === "function") {
@@ -537,6 +643,7 @@ function startGame() {
     creditsPanel.hidden = true;
     requestLock();
     touchControls.hidden = !touchCapable;
+    startIntroCinematic();
   }
 
   btnContinue.addEventListener("click", () => beginPlay(true));
@@ -929,7 +1036,21 @@ function startGame() {
   window.addEventListener("resize", resize);
 
   function update(deltaTime) {
+    controls.beginFrame();
     if (!gameStarted || isPaused) {
+      controls.clearGameplayRequests();
+      updateTouchControlVisibility();
+      return;
+    }
+    updateTouchControlVisibility();
+    if (isGameplayInputBlocked()) {
+      controls.consumeLook();
+      controls.clearGameplayRequests();
+      controls.sprintHeld = false;
+      controls.setTouchMovement(0, 0);
+      followCamera.update(deltaTime);
+      dialogue.update(deltaTime);
+      timeline.update(deltaTime);
       return;
     }
     if (skipCinematicButton) skipCinematicButton.hidden = !controls.isTouchMode() || followCamera.cinematicTime <= 0;
@@ -1017,6 +1138,7 @@ function startGame() {
       : Math.min((time - previousTime) / 1000, 0.05);
     previousTime = time;
 
+    refreshInputDebug(deltaTime);
     update(deltaTime);
     renderer.render(scene, camera);
   }

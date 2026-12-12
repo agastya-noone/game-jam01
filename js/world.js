@@ -1715,8 +1715,11 @@ function createChronoAnchor(scene, materials, colliders) {
   addSphere(anchor, 0.3, 0, 1.35, 0, glowMaterial);
   addCylinder(anchor, 0.08, 1.4, 0, 2.9, 0, materials.darkMetal);
   addSphere(anchor, 0.2, 0, 3.7, 0, glowMaterial);
+  const light = new THREE.PointLight(0x36e9dd, 1.2, 10);
+  light.position.set(0, 2.2, 0);
+  anchor.add(light);
 
-  return { group: anchor, ring, innerRing, glowMaterial };
+  return { group: anchor, ring, innerRing, glowMaterial, light };
 }
 
 function createPowerGrid(scene, materials) {

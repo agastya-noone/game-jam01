@@ -1,6 +1,8 @@
 export class Controls {
   constructor(canvas, onPointerLockChange, bindings = null) {
     this.keys = new Set();
+    this.queuedPresses = new Set();
+    this.framePresses = new Set();
     this.touchKeys = new Set();
     this.touchMove = { x: 0, z: 0 };
     this.sprintHeld = false;
@@ -12,6 +14,8 @@ export class Controls {
     this.interactRequested = false;
     this.canvas = canvas;
     this.inputMode = "keyboard";
+    this.lastInputAction = "None";
+    this.cancelTouchPointers = null;
     this.onPointerLockChange = onPointerLockChange;
     this.bindings = {
       interact: "e",
@@ -26,13 +30,20 @@ export class Controls {
     this.handleMouseMove = this.handleMouseMove.bind(this);
     this.handlePointerLockChange = this.handlePointerLockChange.bind(this);
     this.handlePointerDown = this.handlePointerDown.bind(this);
+    this.handleWindowBlur = this.handleWindowBlur.bind(this);
+    this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
 
     window.addEventListener("keydown", this.handleKeyDown);
     window.addEventListener("keyup", this.handleKeyUp);
     document.addEventListener("mousemove", this.handleMouseMove);
     document.addEventListener("pointerlockchange", this.handlePointerLockChange);
     document.addEventListener("pointerdown", this.handlePointerDown, true);
+    window.addEventListener("blur", this.handleWindowBlur);
+    document.addEventListener("visibilitychange", this.handleVisibilityChange);
     canvas.addEventListener("click", () => {
+      // Pointer lock is a desktop camera mode. Touch devices use the explicit
+      // look surface and must never be locked by the canvas' synthesized click.
+      if (this.isTouchMode()) return;
       if (document.pointerLockElement !== canvas) {
         try {
           const promise = canvas.requestPointerLock?.();
@@ -61,8 +72,11 @@ export class Controls {
   }
 
   handleKeyDown(event) {
+    if (this.isEditableTarget(event.target) || event.isComposing) return;
     this.setInputMode("keyboard");
     const key = event.key.toLowerCase();
+    this.lastInputAction = `Keyboard ${event.key} down`;
+    if (!event.repeat) this.queuedPresses.add(key);
     if (
       [" ", "arrowup", "arrowdown", "arrowleft", "arrowright", this.bindings.timeline].includes(key)
     ) {
@@ -86,6 +100,47 @@ export class Controls {
 
   handleKeyUp(event) {
     this.keys.delete(event.key.toLowerCase());
+  }
+
+  isEditableTarget(target) {
+    return Boolean(target?.closest?.("input, textarea, select, [contenteditable='true'], [role='textbox']"));
+  }
+
+  clearPressedInput() {
+    this.keys.clear();
+    this.queuedPresses.clear();
+    this.framePresses.clear();
+    this.touchKeys.clear();
+    this.setTouchMovement(0, 0);
+    this.sprintHeld = false;
+    this.jumpRequested = false;
+    this.abilityRequested = false;
+    this.timelineSwitchRequested = false;
+    this.interactRequested = false;
+    this.lookX = 0;
+    this.lookY = 0;
+    this.cancelTouchPointers?.();
+  }
+
+  handleWindowBlur() {
+    this.clearPressedInput();
+  }
+
+  handleVisibilityChange() {
+    if (document.hidden) this.clearPressedInput();
+  }
+
+  beginFrame() {
+    this.framePresses.clear();
+    for (const key of this.queuedPresses) this.framePresses.add(key);
+    this.queuedPresses.clear();
+  }
+
+  clearGameplayRequests() {
+    this.jumpRequested = false;
+    this.abilityRequested = false;
+    this.timelineSwitchRequested = false;
+    this.interactRequested = false;
   }
 
   handleMouseMove(event) {
@@ -116,7 +171,13 @@ export class Controls {
   }
 
   handlePointerDown(event) {
-    if (event.pointerType === "touch") this.setInputMode("touch");
+    if (event.pointerType === "touch") {
+      this.setInputMode("touch");
+      this.lastInputAction = `Touch pointer ${event.pointerId} down`;
+    } else if (event.pointerType === "mouse") {
+      this.setInputMode("keyboard");
+      this.lastInputAction = `Mouse pointer ${event.pointerId} down`;
+    }
   }
 
   getMovement() {
@@ -128,8 +189,15 @@ export class Controls {
   }
 
   setTouchKey(key, active) {
-    if (active) this.touchKeys.add(key);
-    else this.touchKeys.delete(key);
+    if (active) {
+      this.touchKeys.add(key);
+      this.queuedPresses.add(key);
+      this.keys.add(key);
+    }
+    else {
+      this.touchKeys.delete(key);
+      this.keys.delete(key);
+    }
   }
 
   setTouchMovement(x, z) { this.touchMove.x = x; this.touchMove.z = z; }
@@ -159,7 +227,9 @@ export class Controls {
       event.preventDefault(); event.stopPropagation();
       if (event.pointerType === "touch") this.setInputMode("touch");
       if (stickId !== null) return;
-      stickId = event.pointerId; stick.setPointerCapture(stickId); stickUpdate(event);
+      stickId = event.pointerId;
+      try { stick.setPointerCapture(stickId); } catch { /* Continue tracking until pointer cancellation. */ }
+      stickUpdate(event);
     });
     stick.addEventListener("pointermove", (event) => { if (event.pointerId === stickId) stickUpdate(event); });
     const releaseStick = (event) => {
@@ -168,11 +238,13 @@ export class Controls {
     };
     stick.addEventListener("pointerup", releaseStick);
     stick.addEventListener("pointercancel", releaseStick);
+    stick.addEventListener("lostpointercapture", releaseStick);
     lookArea.addEventListener("pointerdown", (event) => {
       if (event.target.closest("button") || lookId !== null) return;
       if (event.pointerType === "touch") this.setInputMode("touch");
+      else if (event.pointerType === "mouse") this.setInputMode("keyboard");
       lookId = event.pointerId; lastX = event.clientX; lastY = event.clientY;
-      lookArea.setPointerCapture(lookId);
+      try { lookArea.setPointerCapture(lookId); } catch { /* Continue with delivered pointer events. */ }
     });
     lookArea.addEventListener("pointermove", (event) => {
       if (event.pointerId !== lookId) return;
@@ -183,6 +255,7 @@ export class Controls {
     const releaseLook = (event) => { if (event.pointerId === lookId) lookId = null; };
     lookArea.addEventListener("pointerup", releaseLook);
     lookArea.addEventListener("pointercancel", releaseLook);
+    lookArea.addEventListener("lostpointercapture", releaseLook);
 
     const buttonActions = {
       interact: { key: "e", hold: true }, jump: { key: " ", hold: false },
@@ -198,26 +271,39 @@ export class Controls {
       const down = (event) => {
         event.preventDefault(); event.stopPropagation();
         if (event.pointerType === "touch") this.setInputMode("touch");
-        if (button.dataset.held) return;
-        if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
+        if (button.dataset.pointerId) return;
+        button.dataset.pointerId = String(event.pointerId);
+        try { button.setPointerCapture(event.pointerId); } catch { /* Pointer may have been canceled before capture. */ }
         button.dataset.held = "true";
         button.classList.add("is-pressed");
+        this.lastInputAction = `Touch action: ${button.dataset.action}`;
         if (action.key === " ") this.jumpRequested = true;
         else if (action.key) this.setTouchKey(action.key, true);
         if (action.sprint) this.sprintHeld = true;
         if (action.call) action.call();
       };
       const up = (event) => {
+        if (button.dataset.pointerId !== String(event.pointerId)) return;
         event.preventDefault(); button.classList.remove("is-pressed");
         if (action.key) this.setTouchKey(action.key, false);
         if (action.sprint) this.sprintHeld = false;
         delete button.dataset.held;
+        delete button.dataset.pointerId;
       };
       button.addEventListener("pointerdown", down);
       button.addEventListener("pointerup", up);
       button.addEventListener("pointercancel", up);
       button.addEventListener("lostpointercapture", up);
     });
+    this.cancelTouchPointers = () => {
+      if (stickId !== null) releaseStick({ pointerId: stickId });
+      if (lookId !== null) releaseLook({ pointerId: lookId });
+      root.querySelectorAll("[data-action]").forEach((button) => {
+        button.classList.remove("is-pressed");
+        delete button.dataset.held;
+        delete button.dataset.pointerId;
+      });
+    };
     return { camera };
   }
 
@@ -259,8 +345,11 @@ export class Controls {
   isKeyDown(key) {
     const lower = key.toLowerCase();
     if (lower === "e") {
-      return this.keys.has(this.bindings.interact) || this.touchKeys.has("e");
+      return this.keys.has(this.bindings.interact) ||
+        this.framePresses.has(this.bindings.interact) ||
+        this.touchKeys.has("e") ||
+        this.framePresses.has("e");
     }
-    return this.keys.has(lower) || this.touchKeys.has(lower);
+    return this.keys.has(lower) || this.framePresses.has(lower) || this.touchKeys.has(lower);
   }
 }

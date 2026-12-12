@@ -153,6 +153,7 @@ export class TimelineSystem {
 
     if (pressedThisFrame && nearLostRobot && this.elements.choicePanel) {
       this.sound?.playDialogue();
+      this.onPause?.();
       this.elements.choicePanel.hidden = false;
       document.exitPointerLock?.();
     }
@@ -243,7 +244,7 @@ export class TimelineSystem {
     anchor.glowMaterial.emissiveIntensity = nearAnchor
       ? 2.1 + Math.sin(this.elapsedTime * 4) * 0.35
       : 1.1;
-    anchor.light.intensity = nearAnchor ? 2 : 1.2;
+    if (anchor.light) anchor.light.intensity = nearAnchor ? 2 : 1.2;
     const spinSpeed = nearAnchor ? 2.4 : 0.7;
     if (anchor.ring) {
       anchor.ring.rotation.y += deltaTime * spinSpeed;
@@ -335,6 +336,7 @@ export class TimelineSystem {
         this.sound?.playLevelComplete();
         this.robot.triggerReaction("celebrate", 1.6);
         if (this.elements.endingPanel) {
+          this.onPause?.();
           this.elements.endingPanel.hidden = false;
           document.exitPointerLock?.();
         } else {

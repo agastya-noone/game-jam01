@@ -297,6 +297,10 @@ export class WorldMap {
 
   open() {
     this.isOpen = true;
+    this.dragging = false;
+    this.dragMoved = false;
+    this.pointers.clear();
+    this.pinchDistance = 0;
     this.previewTimeline = this.world.worldState.currentTimeline || "FUTURE";
     this.elements.overlay.hidden = false;
     this.resizeCanvas();
@@ -306,6 +310,9 @@ export class WorldMap {
   close() {
     this.isOpen = false;
     this.dragging = false;
+    this.dragMoved = false;
+    this.pointers.clear();
+    this.pinchDistance = 0;
     this.elements.overlay.hidden = true;
   }
 
@@ -367,7 +374,8 @@ export class WorldMap {
     };
     canvas.addEventListener("pointerdown", (e) => {
       if (!this.isOpen) return;
-      canvas.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* Continue with delivered pointer events. */ }
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (this.pointers.size === 2) {
         const pts = [...this.pointers.values()];
@@ -419,14 +427,23 @@ export class WorldMap {
       }
     };
     canvas.addEventListener("pointerup", (e) => {
-      if (!this.isOpen) return;
+      if (!this.pointers.has(e.pointerId)) return;
       const wasPinch = this.pointers.size > 1;
       this.pointers.delete(e.pointerId);
+      if (!this.isOpen) {
+        this.dragging = false;
+        return;
+      }
       if (!wasPinch) this.onMouseUp(e);
       if (this.pointers.size === 0) this.dragging = false;
     });
     canvas.addEventListener("pointercancel", (e) => {
       this.pointers.delete(e.pointerId); this.dragging = false;
+    });
+    canvas.addEventListener("lostpointercapture", (e) => {
+      this.pointers.delete(e.pointerId);
+      if (this.pointers.size < 2) this.pinchDistance = 0;
+      if (this.pointers.size === 0) this.dragging = false;
     });
 
     this.elements.btnZoomIn.addEventListener("click", () => this.setZoom(this.zoom + 0.25));

@@ -6,6 +6,9 @@ Prioritized development roadmap for `RE:ASSEMBLE`.
 > This roadmap is a plan for upcoming work and verification, not a claim that all items below are already implemented or verified.
 
 ## PRIORITY 1 — Verify Environment, Movement & Core Systems
+- [x] Run live desktop browser checks for the main menu, Controls, Settings, New Game, X intro skip, M map open/close, W hold, input debug state, and console errors.
+- [x] Dispatch a touch-style SKIP INTRO pointer path in a 390×844 viewport and confirm it enters gameplay without a runtime error.
+- [ ] Perform a real touch-pointer cinematic skip on mobile hardware or a browser with touch emulation; repeat taps and confirm movement after the skip.
 - [ ] Verify the new touch joystick, camera drag, action buttons, and map pinch/drag in a browser and on physical iOS/Android hardware.
 - [ ] Verify adaptive touch/keyboard prompts, dialogue taps, cinematic skip (including repeat taps), level continuation, map open/close, and hybrid keyboard switching in a live browser (portrait and landscape) and on physical devices. Confirm X/Enter desktop behavior and movement after skipping.
 - [ ] Regression check mobile dialogue, timeline switching, puzzles, upgrades, and save/load; tune compact landscape HUD from device results.
