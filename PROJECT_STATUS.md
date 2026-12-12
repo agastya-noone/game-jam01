@@ -8,7 +8,7 @@ Last inspected: 2026-12-11 (commit `95666b3` + current working tree changes in `
 ## COMPLETED (Implemented in Code)
 
 - **Core 3D Engine & Controls** (`game.js`, `js/controls.js`, `js/camera.js`, `js/robot.js`):
-  - Third-person follow camera with preallocated vectors, WASD/Arrow movement, jump + `y = 0` floor landing, `[-120, 120]` bounds clamping, and robot wake-up/walk/idle animations.
+  - Third-person follow camera with preallocated vectors, WASD/Arrow movement, 13-unit base walking speed (2.5x the original), jump + `y = 0` floor landing, `[-120, 120]` bounds clamping, and robot wake-up/walk/idle animations.
 - **Salvage, Inventory, Reconstruction & Magnetic Ability** (`js/interactions.js`, `js/inventory.js`, `js/reconstruction.js`, `js/abilities.js`):
   - Salvageable components (`magnetic-core`, `drill-mechanism`, `broken-generator`, `relay-servo`), Field Reconstruction Station (`Magnetic Arm` attachment), and `Q` Magnetic Pull on `ferrous-scrap-1..4`.
 - **2D XZ Collision System** (`js/collision.js`, `js/world.js`, `game.js`):

@@ -1074,7 +1074,7 @@ function startGame() {
       moveDirection.normalize();
     }
 
-    const speed = (5.2 + (reconstruction.levels?.movement || 0) * 0.9) * (controls.sprintHeld ? 1.55 : 1);
+    const speed = (13 + (reconstruction.levels?.movement || 0) * 2.25) * (controls.sprintHeld ? 1.55 : 1);
     const currentJumpSpeed = jumpSpeed + (reconstruction.levels?.movement || 0) * 1.1;
     const acceleration = moveDirection.lengthSq() > 0
       ? 13 + (reconstruction.levels?.movement || 0) * 2.5

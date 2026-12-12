@@ -14,7 +14,7 @@ Prioritized development roadmap for `RE:ASSEMBLE`.
 - [ ] Regression check mobile dialogue, timeline switching, puzzles, upgrades, and save/load; tune compact landscape HUD from device results.
 - [ ] Run live browser verification of the connected Nuclear Disaster Site (`(-6.5, 91)` Coolant Junction beside `(0, 106)` Nuclear Power Plant).
 - [ ] Verify the Coolant Junction is visually and physically connected to the reactor with pipes, leaks, puddles, and steam.
-- [ ] Tune and verify walking speed (`speed = 5.2` in `game.js`) across the larger world from Player's House to the Nuclear Plant, Factory, and Railway.
+- [ ] Tune and verify the 2.5x walking speed (`speed = 13` in `game.js`) across the larger world from Player's House to the Nuclear Plant, Factory, and Railway.
 - [ ] Verify road traversal (main causeway + West/East branch roads) and obstacle collisions (house doorway vs. walls, plant, factory, train cars).
 - [ ] Confirm the game always starts in the `FUTURE` timeline with the ruined city state and skippable intro.
 
